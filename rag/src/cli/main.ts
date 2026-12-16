@@ -7,15 +7,18 @@ import { db } from "../storage/db";
 import { buildIndex } from "./build-index";
 import { evaluate } from "./evaluate";
 import { ingest } from "./ingest";
+import { printSearch } from "./print-search";
 
 const USAGE = `Usage:
-  pnpm rag ingest siemens   store new and changed documents
-  pnpm rag index            chunk and embed documents that have no chunks yet
-  pnpm rag eval             measure the search on the eval questions`;
+  pnpm rag ingest siemens      store new and changed documents
+  pnpm rag index               chunk and embed documents that have no chunks yet
+  pnpm rag search "question"   find the documents that answer a question
+  pnpm rag eval                measure the search on the eval questions`;
 
 enum Command {
   Ingest = "ingest",
   Index = "index",
+  Search = "search",
   Eval = "eval",
 }
 
@@ -30,6 +33,7 @@ const SOURCES: Record<SourceName, Source> = {
 const commandLine = z.union([
   z.tuple([z.literal(Command.Ingest), z.enum(SourceName)]),
   z.tuple([z.literal(Command.Index)]),
+  z.tuple([z.literal(Command.Search), z.string()]),
   z.tuple([z.literal(Command.Eval)]),
 ]);
 
@@ -39,12 +43,14 @@ async function run(): Promise<void> {
   if (!data) {
     throw new ExpectedError(USAGE);
   }
-  const [command, sourceName] = data;
+  const [command, argument] = data;
   switch (command) {
     case Command.Ingest:
-      return ingest(SOURCES[sourceName]);
+      return ingest(SOURCES[argument]);
     case Command.Index:
       return buildIndex();
+    case Command.Search:
+      return printSearch(argument);
     case Command.Eval:
       return evaluate();
   }

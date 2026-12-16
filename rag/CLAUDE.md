@@ -25,6 +25,8 @@ document. Chunks only need to be good enough to find it.
   - `build-index.ts`: `pnpm rag index` chunks, embeds and stores every document that has
     no chunks, one document at a time, so the next run continues an interrupted one.
     To index everything again, empty `rag.chunks` first.
+  - `print-search.ts`: `pnpm rag search "question"` prints the top 5 documents, each
+    with its best chunk.
   - `evaluate.ts`: `pnpm rag eval` asks every search the answerable questions and prints
     the metrics per question kind, then the questions whose right document was not found.
 - `src/errors.ts`: `ExpectedError`, a failure we anticipate, such as a rate limit.
