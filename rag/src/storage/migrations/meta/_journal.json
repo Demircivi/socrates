@@ -15,6 +15,13 @@
       "when": 1797422444549,
       "tag": "0001_chunks",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797425242816,
+      "tag": "0002_keyword-index",
+      "breakpoints": true
     }
   ]
 }

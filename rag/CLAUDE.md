@@ -25,8 +25,8 @@ document. Chunks only need to be good enough to find it.
   - `build-index.ts`: `pnpm rag index` chunks, embeds and stores every document that has
     no chunks, one document at a time, so the next run continues an interrupted one.
     To index everything again, empty `rag.chunks` first.
-  - `evaluate.ts`: `pnpm rag eval` asks every answerable question and prints the metrics
-    per question kind, then the questions whose right document was not found.
+  - `evaluate.ts`: `pnpm rag eval` asks every search the answerable questions and prints
+    the metrics per question kind, then the questions whose right document was not found.
 - `src/errors.ts`: `ExpectedError`, a failure we anticipate, such as a rate limit.
 - `src/env.ts`: the environment variables, read from the root `.env`; variables that
   are already set win.
@@ -68,6 +68,9 @@ document. Chunks only need to be good enough to find it.
   first.
   - `vector-search.ts`: `searchByVector` ranks each document by its closest chunk. It
     compares every chunk, without an index.
+  - `keyword-search.ts`: `searchByKeywords` ranks each document by the BM25 score of its
+    best chunk. Words are split by `unicode_words`, without stemming: it found every
+    identifier, and keeping `CVE-2025-39844` whole was no better.
 - `src/eval/`
   - `questions.json`: the questions, each with the ids of every document that answers it.
     No advisory text.

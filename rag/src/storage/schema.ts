@@ -1,5 +1,7 @@
+import { sql } from "drizzle-orm";
 import {
   customType,
+  index,
   integer,
   pgSchema,
   text,
@@ -37,5 +39,11 @@ export const chunks = rag.table(
     text: text().notNull(),
     embedding: vector({ dimensions: EMBEDDING_DIMENSIONS }).notNull(),
   },
-  (table) => [unique().on(table.documentId, table.ordinal)],
+  (table) => [
+    unique().on(table.documentId, table.ordinal),
+    // Keyword search. Splits "CVE-2025-39844" into "cve", "2025" and "39844".
+    index("chunks_text_bm25")
+      .using("bm25", table.id, sql`(${table.text}::pdb.unicode_words)`)
+      .with({ key_field: "'id'" }),
+  ],
 );

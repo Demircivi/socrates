@@ -1,0 +1,1 @@
+CREATE INDEX "chunks_text_bm25" ON "rag"."chunks" USING bm25 ("id",("text"::pdb.unicode_words)) WITH (key_field='id');

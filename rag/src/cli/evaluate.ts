@@ -1,27 +1,42 @@
 import { average, type Metrics, measure } from "../eval/metrics";
 import { type Question, QuestionKind, questions } from "../eval/questions";
+import { searchByKeywords } from "../retrieval/keyword-search";
+import type { Search } from "../retrieval/search";
 import { searchByVector } from "../retrieval/vector-search";
 
 const LIMIT = 5;
+
+const SEARCHES: Record<string, Search> = {
+  vector: searchByVector,
+  keywords: searchByKeywords,
+};
 
 interface Result {
   readonly question: Question;
   readonly metrics: Metrics;
 }
 
-/** Asks every answerable question and prints how often the right document is found. */
+/** Measures every search on the answerable questions and prints the results. */
 export async function evaluate(): Promise<void> {
+  for (const [name, search] of Object.entries(SEARCHES)) {
+    const results = await askAll(search);
+    console.log(`\n${name}`);
+    printTable(results);
+    printMisses(results);
+  }
+}
+
+async function askAll(search: Search): Promise<Result[]> {
   const answerable = questions.filter(
     ({ kind }) => kind !== QuestionKind.Unanswerable,
   );
   const results: Result[] = [];
   for (const question of answerable) {
-    const found = await searchByVector(question.question, LIMIT);
+    const found = await search(question.question, LIMIT);
     const metrics = measure(found, question.documents);
     results.push({ question, metrics });
   }
-  printTable(results);
-  printMisses(results);
+  return results;
 }
 
 function printTable(results: Result[]): void {

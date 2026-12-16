@@ -6,4 +6,10 @@ if (!databaseUrl) {
 }
 
 /** The one database handle; it connects on the first query. */
-export const db = drizzle(databaseUrl);
+export const db = drizzle({
+  connection: {
+    url: databaseUrl,
+    // ParadeDB otherwise prints a speed hint for every keyword search.
+    connection: { "paradedb.planner_warnings": "off" },
+  },
+});
