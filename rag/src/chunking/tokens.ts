@@ -1,13 +1,16 @@
 import { existsSync } from "node:fs";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { Tokenizer } from "@huggingface/tokenizers";
 
 const MODEL = "BAAI/bge-m3";
 /** Pinned, so the same text always has the same number of tokens. */
 const REVISION = "5617a9f61b028005a4858fdac845db406aefb181";
 const FILES_URL = `https://huggingface.co/${MODEL}/resolve/${REVISION}`;
-const CACHE = join(import.meta.dirname, "../../.cache/bge-m3", REVISION);
+// Not import.meta.dirname: it is empty when Next.js bundles this file.
+const HERE = dirname(fileURLToPath(import.meta.url));
+const CACHE = join(HERE, "../../.cache/bge-m3", REVISION);
 
 /** The model puts one before and one after every text. */
 const SPECIAL_TOKENS = 2;

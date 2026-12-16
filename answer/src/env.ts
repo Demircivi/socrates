@@ -1,7 +1,10 @@
 import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ENV_FILE = join(import.meta.dirname, "../../.env");
+// Not import.meta.dirname: it is empty when Next.js bundles this file.
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ENV_FILE = join(HERE, "../../.env");
 
 /** Reads the root .env; variables that are already set win. */
 if (existsSync(ENV_FILE)) {
