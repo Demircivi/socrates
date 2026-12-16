@@ -223,5 +223,10 @@
     "kind": "unanswerable",
     "question": "How to reinstall OS on my MacBook Pro?",
     "documents": []
+  },
+  {
+    "kind": "unanswerable",
+    "question": "Which products are NOT affected by Log4Shell?",
+    "documents": []
   }
 ]
