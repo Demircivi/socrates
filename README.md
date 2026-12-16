@@ -20,7 +20,7 @@ advisory feed of [Siemens ProductCERT](https://www.siemens.com/productcert).
 
 1. **Ingest**: download the advisories (CSAF 2.0 JSON) and render each one as Markdown.
 2. **Chunk and embed**: cut by heading, at most 512 tokens, and embed with bge-m3.
-   894 advisories become about 14,500 chunks in Postgres.
+   894 advisories become about 14,600 chunks in Postgres.
 3. **Search**: top 20 documents by vector and top 20 by BM25, then bge-reranker-v2-m3
    puts them in order.
 4. **Answer**: a LangGraph agent searches, looks at outlines, reads documents or sections,
@@ -34,18 +34,18 @@ It is a pnpm workspace in TypeScript: `rag` (steps 1 to 3, no LLM), `answer` (st
 
 Share of questions with a right document in the top 5:
 
-| Question type | Questions | Vector | BM25 | Both + reranker |
-|---|---|---|---|---|
-| By meaning | 15 | 0.60 | 0.47 | **0.87** |
-| Device described by what it does | 13 | 0.38 | 0.31 | **0.77** |
-| CVE, CWE or other exact term | 15 | 0.60 | 1.00 | **1.00** |
-| Product and its fix | 15 | 1.00 | 1.00 | **1.00** |
-| All | 58 | 0.66 | 0.71 | **0.91** |
+| Question type                    | Questions | Vector | BM25 | Both + reranker |
+| -------------------------------- | --------- | ------ | ---- | --------------- |
+| By meaning                       | 15        | 0.60   | 0.47 | **0.87**        |
+| Device described by what it does | 13        | 0.38   | 0.31 | **0.69**        |
+| CVE, CWE or other exact term     | 15        | 0.60   | 1.00 | **1.00**        |
+| Product and its fix              | 15        | 1.00   | 1.00 | **1.00**        |
+| All                              | 58        | 0.66   | 0.71 | **0.90**        |
 
 For 12 more questions, of the kind "everything that affects product X", I measure how many
 of the right documents are in the top 20: 0.83, 0.90 and 0.95.
 
-The numbers come from one run on commit `6ba7aeb`
+The numbers come from one run on commit `b80df47`
 ([eval-results.jsonl](rag/eval-results.jsonl)). Most of the questions were written by an
 LLM (Claude) while it read the advisories, so they are probably easier than what real
 users would ask. The set is small: one question moves a row by about 0.07.
@@ -57,15 +57,16 @@ sections of it when it is longer than 8,000 tokens. A search passage does not co
 having read something.
 
 **No relevance threshold.** I tried to drop weak matches by reranker score. It costs right
-answers faster than it removes wrong ones, so every match is kept:
+answers faster than it removes wrong ones, so every match is kept. Measured on commit
+`6ba7aeb`, where the search found 53 of 58:
 
 | Threshold | Unanswerable questions removed (of 13) | Right document still found (of 58) |
-|---|---|---|
-| none | 0 | 53 |
-| 0.003 | 1 | 50 |
-| 0.01 | 3 | 46 |
-| 0.05 | 5 | 43 |
-| 0.2 | 10 | 37 |
+| --------- | -------------------------------------- | ---------------------------------- |
+| none      | 0                                      | 53                                 |
+| 0.003     | 1                                      | 50                                 |
+| 0.01      | 3                                      | 46                                 |
+| 0.05      | 5                                      | 43                                 |
+| 0.2       | 10                                     | 37                                 |
 
 **A claim from a document that was not read is rejected in code**, and the agent has to
 read it or drop the claim. This checks where a claim comes from, not whether it repeats
@@ -79,7 +80,10 @@ document about it" follows from what was really read.
 
 - There is no eval for the answers yet. Everything above measures the search only.
 - Questions that describe a device ("protection relay") instead of naming it
-  ("SIPROTEC 5") are the weakest type: 3 of 13 miss the top 5.
+  ("SIPROTEC 5") are the weakest type: 4 of 13 miss the top 5.
+- The reranker sees only the closest chunk each search picked for a document, not the whole
+  document. One question fell out of the top 5 when a date line in the text changed which
+  chunk that was.
 - Some product lists are huge. One advisory with two CVEs has a Products section of
   15,000 tokens, and reading it is slow.
 - The agent has a limit of 24 steps. "Is WinCC 7.4 safe?" touches 18 advisories and ran
