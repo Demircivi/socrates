@@ -25,9 +25,13 @@ Ingests documents, retrieves chunks for a query, measures retrieval. No LLM.
 Answers a question from the documents `rag` finds, with the documents it read, or says
 that they do not contain the answer.
 
+### web
+
+The HTTP endpoints over `rag` and `answer`, and later the screens.
+
 ### tbd
 
-surfaces (API, UI, MCP), when their part starts.
+MCP, when its part starts.
 
 ## stack
 
@@ -48,6 +52,7 @@ surfaces (API, UI, MCP), when their part starts.
 - Embedding models, rerankers and LLMs are reached over an OpenAI-compatible HTTP
   API; endpoint, model and key come from env.
 - LangGraph runs the agent in `answer`. No LangChain in `rag`.
+- Next.js serves `web`.
 - Token counts use the bge-m3 tokenizer via `@huggingface/tokenizers`.
 - Configuration comes from `.env` (gitignored); `.env.example` lists every variable.
   Both have the same sections in the same order, one per package, and change in the

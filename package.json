@@ -18,6 +18,7 @@
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
     "rag": "pnpm --silent -C rag rag",
-    "answer": "pnpm --silent -C answer answer"
+    "answer": "pnpm --silent -C answer answer",
+    "web": "pnpm --silent -C web dev"
   }
 }
