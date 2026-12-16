@@ -13,3 +13,8 @@ export const db = drizzle({
     connection: { "paradedb.planner_warnings": "off" },
   },
 });
+
+/** A process cannot end while the database is still connected. */
+export async function closeDatabase(): Promise<void> {
+  await db.$client.end();
+}

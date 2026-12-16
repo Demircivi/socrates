@@ -3,7 +3,7 @@ import { z } from "zod";
 import { ExpectedError } from "../errors";
 import { siemens } from "../sources/siemens";
 import type { Source } from "../sources/source";
-import { db } from "../storage/db";
+import { closeDatabase } from "../storage/db";
 import { buildIndex } from "./build-index";
 import { evaluate } from "./evaluate";
 import { ingest } from "./ingest";
@@ -62,5 +62,5 @@ try {
   console.error(error instanceof ExpectedError ? error.message : error);
   process.exitCode = 1;
 } finally {
-  await db.$client.end();
+  await closeDatabase();
 }

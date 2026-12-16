@@ -17,6 +17,7 @@
     "format": "biome check --write",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
-    "rag": "pnpm --silent -C rag rag"
+    "rag": "pnpm --silent -C rag rag",
+    "answer": "pnpm --silent -C answer answer"
   }
 }

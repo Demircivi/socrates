@@ -12,3 +12,4 @@ export {
 export type { RankedMatch } from "./retrieval/match";
 export { findDocumentsMentioning } from "./retrieval/mentions";
 export { search } from "./retrieval/search";
+export { closeDatabase } from "./storage/db";
