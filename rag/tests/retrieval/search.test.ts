@@ -20,7 +20,10 @@ test("reranks both searches' chunks and gives each document once", async () => {
   vi.mocked(searchByKeywords).mockResolvedValue(["a:1", "b:0"].map(match));
   vi.mocked(scoreRelevance).mockResolvedValue([0.1, 0.5, 0.9]);
 
-  expect(await search("?", 5)).toEqual([match("a:1"), match("b:0")]);
+  expect(await search("?", 5)).toEqual([
+    { ...match("a:1"), relevance: 0.9 },
+    { ...match("b:0"), relevance: 0.5 },
+  ]);
   expect(scoreRelevance).toHaveBeenCalledWith("?", ["a:0", "b:0", "a:1"]);
 });
 

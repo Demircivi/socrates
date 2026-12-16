@@ -74,8 +74,11 @@ document. Chunks only need to be good enough to find it.
     reranker in `RAG_RERANK_*` (bge-reranker-v2-m3). The caller sorts.
 - `src/retrieval/`
   - `search.ts`: `search(question, limit)`, the one to use. Takes the top 20 documents of
-    each search below and lets the reranker order them.
-  - `match.ts`: `Match`, a found document with its best chunk, and the `Search` type.
+    each search below and lets the reranker order them. Every match carries its
+    `relevance`, and none is dropped for a low one: no threshold separates unanswerable
+    questions from answerable ones (0.2 removes 10 of 13, and 16 of the 53 right answers).
+  - `match.ts`: `Match`, a found document with its best chunk; `RankedMatch`, with its
+    relevance; and the `Search` type.
   - `vector-search.ts`: `searchByVector` ranks each document by its closest chunk. It
     compares every chunk, without an index.
   - `keyword-search.ts`: `searchByKeywords` ranks each document by the BM25 score of its
