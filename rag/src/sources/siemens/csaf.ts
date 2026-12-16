@@ -113,6 +113,10 @@ const acknowledgment = z.object({
   summary: z.string().optional(),
 });
 
+const releaseDate = z.iso
+  .datetime({ offset: true })
+  .transform((text) => new Date(text));
+
 const csaf = z.object({
   document: z.object({
     /** Another version is an error, not a guess. */
@@ -120,9 +124,8 @@ const csaf = z.object({
     title: z.string(),
     tracking: z.object({
       id: z.string(),
-      current_release_date: z.iso
-        .datetime({ offset: true })
-        .transform((text) => new Date(text)),
+      initial_release_date: releaseDate,
+      current_release_date: releaseDate,
     }),
     notes: z.array(note),
     acknowledgments: z.array(acknowledgment).default([]),

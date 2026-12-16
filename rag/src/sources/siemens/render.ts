@@ -50,7 +50,16 @@ function htmlUrl(advisoryId: string): string {
 
 function renderOverview(csaf: Csaf): string {
   const summary = textOf(csaf.document.notes, [NoteCategory.Summary]);
-  return `## Overview\n\n${summary}`;
+  const { initial_release_date, current_release_date } = csaf.document.tracking;
+  const published = isoDay(initial_release_date);
+  const updated = isoDay(current_release_date);
+  const dates = `Published on ${published}, last updated on ${updated}.`;
+  return `## Overview\n\n${summary}\n\n${dates}`;
+}
+
+/** "2026-01-02" */
+function isoDay(date: Date): string {
+  return date.toISOString().slice(0, 10);
 }
 
 /** A CVE's section: CWE, description, then its mitigations and workarounds. */

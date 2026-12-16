@@ -7,6 +7,7 @@ const ADVISORY = {
     title: "SSA-000001: Example Advisory",
     tracking: {
       id: "SSA-000001",
+      initial_release_date: "2026-01-01T00:00:00.000Z",
       current_release_date: "2026-01-02T00:00:00.000Z",
     },
     notes: [
@@ -91,6 +92,8 @@ const ADVISORY = {
 const MARKDOWN = `## Overview
 
 Overview text.
+
+Published on 2026-01-01, last updated on 2026-01-02.
 
 ## CVE-0000-0001
 

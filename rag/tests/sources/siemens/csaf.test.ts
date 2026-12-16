@@ -8,6 +8,7 @@ function advisory() {
       title: "Memory Leak in Example Controller",
       tracking: {
         id: "SSA-000001",
+        initial_release_date: "2026-01-01T00:00:00.000Z",
         current_release_date: "2026-01-13T00:00:00Z",
       },
       notes: [{ category: "summary", text: "A made-up advisory." }],

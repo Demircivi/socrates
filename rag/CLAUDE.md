@@ -151,6 +151,8 @@ The layout Siemens uses for its own advisory pages:
 ## Overview
 <summary>
 
+Published on 2026-01-02, last updated on 2026-03-04.
+
 ## CVE-2026-136161
 CWE-125 Out-of-bounds Read
 
