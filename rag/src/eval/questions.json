@@ -25,6 +25,56 @@
     "documents": ["siemens:SSA-126399"]
   },
   {
+    "kind": "semantic",
+    "question": "Can a guest account undo configuration changes that an administrator made on a network device?",
+    "documents": ["siemens:SSA-693776"]
+  },
+  {
+    "kind": "semantic",
+    "question": "Could someone work out a device's service password from its serial number?",
+    "documents": ["siemens:SSA-545643"]
+  },
+  {
+    "kind": "semantic",
+    "question": "Can traffic leak back from the monitoring port of a switch into the network being watched?",
+    "documents": ["siemens:SSA-557804", "siemens:SSA-908185"]
+  },
+  {
+    "kind": "semantic",
+    "question": "Can an attacker block a device's web page just by sending requests very slowly?",
+    "documents": ["siemens:SSA-459643", "siemens:SSA-787941"]
+  },
+  {
+    "kind": "semantic",
+    "question": "Can users be sent to a malicious website because the server trusts a faked host name?",
+    "documents": ["siemens:SSA-792594"]
+  },
+  {
+    "kind": "semantic",
+    "question": "If someone opens the device and listens on the wires between the chips, can they get a password?",
+    "documents": ["siemens:SSA-128393"]
+  },
+  {
+    "kind": "semantic",
+    "question": "Can opening a picture infect the computer of someone who builds low-code apps?",
+    "documents": ["siemens:SSA-268517"]
+  },
+  {
+    "kind": "semantic",
+    "question": "Is there any risk when I export a drawing as PDF?",
+    "documents": ["siemens:SSA-535115"]
+  },
+  {
+    "kind": "semantic",
+    "question": "Can name lookups be answered with fake addresses because the port number is easy to guess?",
+    "documents": ["siemens:SSA-201384"]
+  },
+  {
+    "kind": "semantic",
+    "question": "Can a smart fuse be knocked off its wireless network?",
+    "documents": ["siemens:SSA-099819"]
+  },
+  {
     "kind": "device_by_function",
     "question": "Does any building automation controller send the administrator password over the network unencrypted?",
     "documents": ["siemens:SSA-703715"]
@@ -63,6 +113,31 @@
     "kind": "device_by_function",
     "question": "Can restoring a manipulated backup compromise the server of our door access system?",
     "documents": ["siemens:SSA-992434"]
+  },
+  {
+    "kind": "device_by_function",
+    "question": "Can an interrupted file transfer freeze a protection relay until somebody restarts it?",
+    "documents": ["siemens:SSA-400089"]
+  },
+  {
+    "kind": "device_by_function",
+    "question": "Can changing the program of a small logic module crash it so that it must be reset by hand?",
+    "documents": ["siemens:SSA-783481"]
+  },
+  {
+    "kind": "device_by_function",
+    "question": "Can one request make a building's heating and ventilation controllers flood the network with messages?",
+    "documents": ["siemens:SSA-718393"]
+  },
+  {
+    "kind": "device_by_function",
+    "question": "Is the control system of our power plant affected by Log4j?",
+    "documents": ["siemens:SSA-714170"]
+  },
+  {
+    "kind": "device_by_function",
+    "question": "Can anybody log in over Telnet to our large medium voltage motor drives?",
+    "documents": ["siemens:SSA-752103"]
   },
   {
     "kind": "identifier",
@@ -117,6 +192,50 @@
     ]
   },
   {
+    "kind": "identifier",
+    "question": "CVE-2022-39158",
+    "documents": ["siemens:SSA-459643", "siemens:SSA-787941"]
+  },
+  {
+    "kind": "identifier",
+    "question": "What is CVE-2023-4863 and which Siemens product uses it?",
+    "documents": ["siemens:SSA-268517"]
+  },
+  {
+    "kind": "identifier",
+    "question": "Explain CVE-2021-25667",
+    "documents": ["siemens:SSA-979775"]
+  },
+  {
+    "kind": "identifier",
+    "question": "Which devices have CVE-2017-12736?",
+    "documents": ["siemens:SSA-856721"]
+  },
+  {
+    "kind": "identifier",
+    "question": "PwnKit Siemens",
+    "documents": ["siemens:SSA-330556", "siemens:SSA-419740"]
+  },
+  {
+    "kind": "identifier",
+    "question": "Is anything affected by Ripple20?",
+    "documents": ["siemens:SSA-647068"]
+  },
+  {
+    "kind": "identifier",
+    "question": "summary of SSA-823812",
+    "documents": ["siemens:SSA-823812"]
+  },
+  {
+    "kind": "identifier",
+    "question": "Who found the NAME:WRECK bugs in Nucleus RTOS?",
+    "documents": [
+      "siemens:SSA-185699",
+      "siemens:SSA-201384",
+      "siemens:SSA-705111"
+    ]
+  },
+  {
     "kind": "product_fix",
     "question": "What should I do about the PUT/GET issue on S7-1500?",
     "documents": ["siemens:SSA-100665"]
@@ -166,6 +285,36 @@
     ]
   },
   {
+    "kind": "product_fix",
+    "question": "Our S7-1200 was set up with TIA Portal V13 and now ignores its password. How do we fix it?",
+    "documents": ["siemens:SSA-830194"]
+  },
+  {
+    "kind": "product_fix",
+    "question": "CodeMeter lets users become admin right after installation, what should we do?",
+    "documents": ["siemens:SSA-201595", "siemens:SSA-331739"]
+  },
+  {
+    "kind": "product_fix",
+    "question": "Which version of Location Intelligence no longer has the hard-coded secret?",
+    "documents": ["siemens:SSA-580228"]
+  },
+  {
+    "kind": "product_fix",
+    "question": "WTV676 keeps going into protection mode and we lose web access. Is there an update?",
+    "documents": ["siemens:SSA-823812"]
+  },
+  {
+    "kind": "product_fix",
+    "question": "How can we stop the login bypass in SINEC NMS?",
+    "documents": ["siemens:SSA-801704"]
+  },
+  {
+    "kind": "product_fix",
+    "question": "Someone can reboot our Scalance X switch with a special web address. What can we do?",
+    "documents": ["siemens:SSA-139628"]
+  },
+  {
     "kind": "product_coverage",
     "question": "We still use WinCC 7.4, are we safe?",
     "documents": [
@@ -200,6 +349,130 @@
     ]
   },
   {
+    "kind": "product_coverage",
+    "question": "Which vulnerabilities affect SiPass integrated?",
+    "documents": [
+      "siemens:SSA-041082",
+      "siemens:SSA-160202",
+      "siemens:SSA-254054",
+      "siemens:SSA-367714",
+      "siemens:SSA-515903",
+      "siemens:SSA-599451",
+      "siemens:SSA-658793",
+      "siemens:SSA-661247",
+      "siemens:SSA-924149",
+      "siemens:SSA-992434"
+    ]
+  },
+  {
+    "kind": "product_coverage",
+    "question": "List all advisories for SINEC INS",
+    "documents": [
+      "siemens:SSA-077170",
+      "siemens:SSA-240541",
+      "siemens:SSA-242944",
+      "siemens:SSA-332410",
+      "siemens:SSA-389290",
+      "siemens:SSA-434797",
+      "siemens:SSA-455843",
+      "siemens:SSA-637483",
+      "siemens:SSA-675303",
+      "siemens:SSA-712929",
+      "siemens:SSA-723487",
+      "siemens:SSA-860189",
+      "siemens:SSA-915275"
+    ]
+  },
+  {
+    "kind": "product_coverage",
+    "question": "Is the SINAMICS S200 safe to use?",
+    "documents": [
+      "siemens:SSA-027652",
+      "siemens:SSA-434797",
+      "siemens:SSA-787280"
+    ]
+  },
+  {
+    "kind": "product_coverage",
+    "question": "What do I need to know about the Mendix SAML module?",
+    "documents": [
+      "siemens:SSA-137528",
+      "siemens:SSA-395458",
+      "siemens:SSA-496604",
+      "siemens:SSA-522654",
+      "siemens:SSA-638652",
+      "siemens:SSA-740594",
+      "siemens:SSA-851884",
+      "siemens:SSA-887643"
+    ]
+  },
+  {
+    "kind": "product_coverage",
+    "question": "Everything that affects SITOP UPS1600",
+    "documents": [
+      "siemens:SSA-238730",
+      "siemens:SSA-293562",
+      "siemens:SSA-392349",
+      "siemens:SSA-480230"
+    ]
+  },
+  {
+    "kind": "product_coverage",
+    "question": "We run SICAM Q100 power meters, what are we exposed to?",
+    "documents": [
+      "siemens:SSA-480095",
+      "siemens:SSA-496292",
+      "siemens:SSA-529291",
+      "siemens:SSA-570294",
+      "siemens:SSA-794185"
+    ]
+  },
+  {
+    "kind": "product_coverage",
+    "question": "SIMATIC CN 4100 known vulnerabilities",
+    "documents": [
+      "siemens:SSA-032379",
+      "siemens:SSA-273900",
+      "siemens:SSA-313488",
+      "siemens:SSA-328642",
+      "siemens:SSA-416652",
+      "siemens:SSA-626991",
+      "siemens:SSA-628843",
+      "siemens:SSA-777015"
+    ]
+  },
+  {
+    "kind": "product_coverage",
+    "question": "Which security problems does Climatix POL909 have?",
+    "documents": ["siemens:SSA-252466", "siemens:SSA-703715"]
+  },
+  {
+    "kind": "product_coverage",
+    "question": "All security issues of SINUMERIK 828D",
+    "documents": [
+      "siemens:SSA-097786",
+      "siemens:SSA-177847",
+      "siemens:SSA-178380",
+      "siemens:SSA-293562",
+      "siemens:SSA-309571",
+      "siemens:SSA-342438",
+      "siemens:SSA-349422",
+      "siemens:SSA-462066",
+      "siemens:SSA-473245",
+      "siemens:SSA-592007",
+      "siemens:SSA-678983"
+    ]
+  },
+  {
+    "kind": "product_coverage",
+    "question": "Are SENTRON PAC3200 meters vulnerable to anything?",
+    "documents": [
+      "siemens:SSA-541017",
+      "siemens:SSA-541018",
+      "siemens:SSA-850560"
+    ]
+  },
+  {
     "kind": "unanswerable",
     "question": "Which Siemens products are affected by Heartbleed?",
     "documents": []
@@ -227,6 +500,41 @@
   {
     "kind": "unanswerable",
     "question": "Which products are NOT affected by Log4Shell?",
+    "documents": []
+  },
+  {
+    "kind": "unanswerable",
+    "question": "Who discovered the PUT/GET vulnerability in S7-1500?",
+    "documents": []
+  },
+  {
+    "kind": "unanswerable",
+    "question": "Which of these vulnerabilities did Stuxnet use?",
+    "documents": []
+  },
+  {
+    "kind": "unanswerable",
+    "question": "What is SSA-999999 about?",
+    "documents": []
+  },
+  {
+    "kind": "unanswerable",
+    "question": "How many customers were hacked through the WinCC vulnerabilities?",
+    "documents": []
+  },
+  {
+    "kind": "unanswerable",
+    "question": "How much does the SINEC NMS update cost?",
+    "documents": []
+  },
+  {
+    "kind": "unanswerable",
+    "question": "Which SCALANCE switch should I buy for a small factory?",
+    "documents": []
+  },
+  {
+    "kind": "unanswerable",
+    "question": "Does Siemens pay a bug bounty?",
     "documents": []
   }
 ]
