@@ -26,8 +26,9 @@ answer (LLM, guards) and surfaces (API, UI, MCP), when their part starts.
 
 ## stack
 
-- Node 26 (LTS; `engines` in `package.json`, enforced by `engineStrict`), TypeScript with
-  `strict`.
+- Node 26 (LTS; `engines` in `package.json`, enforced by `engineStrict`).
+- TypeScript with `strict`, run directly with `tsx`, no build step; `tsc` only checks
+  types. Packages extend `tsconfig.base.json`.
 - pnpm workspace; pnpm switches itself to the version in `packageManager`. A
   package imports only what its own `package.json` declares.
 - Biome for lint and format, Vitest for tests.
@@ -50,7 +51,7 @@ answer (LLM, guards) and surfaces (API, UI, MCP), when their part starts.
 - No secrets in the repo.
 - Small commits, one concern each, on `main`.
 - Every function does one job, and its name says what that job is.
-- Enums wherever a value comes from a fixed set; no comparing against string
+- TypeScript `enum` wherever a value comes from a fixed set; no comparing against string
   literals.
 - No function calls or expressions inside template literal placeholders: compute
   the value into a named variable first.
