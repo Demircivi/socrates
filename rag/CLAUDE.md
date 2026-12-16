@@ -23,6 +23,10 @@ document. Chunks only need to be good enough to find it.
     `parseCsaf(raw)`. `csaf_version` must be `2.0`. Where unmodeled data would be lost
     silently (product status, product tree), unknown fields are an error. Enums hold
     every value the CSAF spec allows.
+  - `siemens/render.ts`: `render(raw)` turns one raw advisory into a `Document`,
+    without network, in the layout below.
+  - `siemens/product-names.ts`: each product id with its full name, version ranges
+    made readable: `vers:intdot/>=1.0|<2.0` is `>= 1.0 and < 2.0`.
 - `src/storage/`: Postgres through Drizzle, everything in the `rag` schema.
   - `schema.ts`: the tables.
   - `migrations/`: generated from `schema.ts` with `pnpm db:generate --name <name>`,
@@ -44,3 +48,29 @@ document. Chunks only need to be good enough to find it.
   `siemens:SSA-100665` (document), `siemens:SSA-100665:12` (its 13th chunk).
 - Document ids are stable. Chunk ids are positions, so they change when rendering or
   chunking changes. Eval labels therefore name documents.
+
+## Siemens markdown layout
+
+The layout Siemens uses for its own advisory pages:
+
+```
+## Overview
+<summary>
+
+## CVE-2026-136161
+CWE-125 Out-of-bounds Read
+
+<description>
+
+- mitigation: <text>
+
+## Products
+- <product> <versions> | affected by CVE-2026-136161 (CVSS 7.5 HIGH), ... | vendor_fix: <text>
+```
+
+- Mitigations and workarounds apply to a CVE, so they sit in its section, once.
+- One line per product: which CVEs affect it or do not, with that CVE's CVSS score
+  for this product, and its own fixes (`vendor_fix`, `none_available`,
+  `no_fix_planned`).
+- Every list item stays on one line, however long (one advisory lists 486 CVEs).
+- Other notes (boilerplate), references, revision history and publisher are dropped.

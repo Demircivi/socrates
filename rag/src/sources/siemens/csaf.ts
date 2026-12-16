@@ -123,8 +123,11 @@ const csaf = z.object({
   vulnerabilities: z.array(vulnerability),
 });
 
+export type Note = z.infer<typeof note>;
 export type Branch = z.infer<typeof branch>;
 export type ProductTree = z.infer<typeof productTree>;
+export type Score = z.infer<typeof score>;
+export type Remediation = z.infer<typeof remediation>;
 export type Vulnerability = z.infer<typeof vulnerability>;
 export type Csaf = z.infer<typeof csaf>;
 
