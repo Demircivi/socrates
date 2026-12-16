@@ -7,12 +7,14 @@ advisory feed of [Siemens ProductCERT](https://www.siemens.com/productcert).
 
 <table>
   <tr>
-    <th width="50%">Answered, with its source</th>
-    <th width="50%">Not in the documents</th>
+    <th width="33%">Chat</th>
+    <th width="33%">Answer</th>
+    <th width="33%">Search</th>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/answered.png" alt="A question answered in three sentences, each with its advisory"></td>
-    <td valign="top"><img src="docs/not-in-documents.png" alt="A question the advisories do not answer, with the one that was read and the steps it took"></td>
+    <td valign="top"><img src="docs/chat.png" alt="Chat: a follow-up question that the advisory does not answer"></td>
+    <td valign="top"><img src="docs/answer.png" alt="Answer: one question, answered in sentences that each name their advisory"></td>
+    <td valign="top"><img src="docs/search.png" alt="Search: the documents that fit a question best, with the passage that matched"></td>
   </tr>
 </table>
 
@@ -28,7 +30,12 @@ advisory feed of [Siemens ProductCERT](https://www.siemens.com/productcert).
 5. **Review**: plain code checks the claims and sends the agent back if they do not hold.
 
 It is a pnpm workspace in TypeScript: `rag` (steps 1 to 3, no LLM), `answer` (steps 4 and
-5) and `web` (Next.js: HTTP endpoints and screens). The models run on my own machine.
+5) and `web` (Next.js). The models run on my own machine. The web app has a screen per
+layer, so each can be tried on its own:
+
+- **Chat**: a conversation, with follow-up questions. The answers appear in it as cards.
+- **Answer**: one question, one answer, and the steps the agent took.
+- **Search**: only the retrieval, with the passage that matched and its score.
 
 ## Does the search work?
 
@@ -75,6 +82,11 @@ the document correctly.
 **Code decides the status, not the model.** The model only says whether it found the
 answer. Whether that means "answered", "the documents do not say it" or "there is no
 document about it" follows from what was really read.
+
+**The chat model does not comment on an answer.** It turns a follow-up such as "and what
+about RUGGEDCOM?" into a full question, calls the agent as a tool, and its turn ends
+there. The card is the agent's answer, unchanged. When you ask it to explain or shorten a
+card it does write its own words, and those appear as a plain bubble, never as a card.
 
 ## Known limits
 
