@@ -77,6 +77,10 @@ document. Chunks only need to be good enough to find it.
     each search below and lets the reranker order them. Every match carries its
     `relevance`, and none is dropped for a low one: no threshold separates unanswerable
     questions from answerable ones (0.2 removes 10 of 13, and 16 of the 53 right answers).
+  - `mentions.ts`: `findDocumentsMentioning(identifier)` gives every document that mentions
+    a CVE or advisory id, in any common spelling. Complete, unlike a search: an empty
+    list means no document mentions it. Looks in title and markdown, not in `raw`, whose
+    revision history names CVEs that were removed from the advisory.
   - `match.ts`: `Match`, a found document with its best chunk; `RankedMatch`, with its
     relevance; and the `Search` type.
   - `vector-search.ts`: `searchByVector` ranks each document by its closest chunk. It
