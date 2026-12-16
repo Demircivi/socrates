@@ -85,18 +85,37 @@ const agent = new StateGraph(State)
   .addConditionalEdges(Step.Review, afterReview)
   .compile();
 
-/** Answers a question from the stored documents, or says that they do not. */
-export async function ask(question: string): Promise<Answer> {
+/** A tool the model is about to use, e.g. "search" with { question: "..." }. */
+export interface ToolCall {
+  readonly name: string;
+  readonly args: Record<string, unknown>;
+}
+
+/**
+ * Answers a question from the stored documents, or says that they do not. It can take
+ * a minute; `onToolCall` tells what is going on.
+ */
+export async function ask(
+  question: string,
+  onToolCall: (call: ToolCall) => void = () => {},
+): Promise<Answer> {
   const messages = [
     new SystemMessage(INSTRUCTIONS),
     new HumanMessage(question),
   ];
-  const { answer } = await agent.invoke(
+  const updates = await agent.stream(
     { messages },
-    { recursionLimit: MAX_STEPS },
+    { recursionLimit: MAX_STEPS, streamMode: "updates" },
   );
-  if (!answer) {
-    throw new Error("The agent ended without an answer");
+  for await (const update of updates) {
+    const replies = update[Step.AskModel]?.messages ?? [];
+    for (const call of replies.flatMap((reply) => reply.tool_calls ?? [])) {
+      onToolCall(call);
+    }
+    const answer = update[Step.Review]?.answer;
+    if (answer) {
+      return answer;
+    }
   }
-  return answer;
+  throw new Error("The agent ended without an answer");
 }

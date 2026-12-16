@@ -4,7 +4,10 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { AnswerStatus, ask } from "../src/index";
 
 const invoke = vi.hoisted(() => vi.fn());
-vi.mock("../src/model", () => ({ model: { bindTools: () => ({ invoke }) } }));
+vi.mock("../src/model", () => {
+  const model = { bindTools: () => ({ invoke }) };
+  return { model, modelThatChooses: () => model };
+});
 vi.mock("@socrates/rag");
 
 /** The model asks to read document "a". A new message each time, as from a model. */
@@ -34,6 +37,18 @@ test("reads, answers, and names what it read", async () => {
     text: "The answer",
     documents: ["a"],
   });
+});
+
+test("tells which tools the model uses", async () => {
+  modelReplies(read(), "The answer", "found");
+  const onToolCall = vi.fn();
+
+  await ask("?", onToolCall);
+
+  const call = { name: "readDocument", args: { id: "a" } };
+  expect(onToolCall).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining(call),
+  );
 });
 
 test("sends an unread answer back, then takes the next one", async () => {

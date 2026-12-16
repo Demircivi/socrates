@@ -5,8 +5,9 @@ retrieval; it only uses what that package exports.
 
 ## Layout
 
-- `src/index.ts`: what other packages may use: `ask(question)`, `Answer`, `AnswerStatus`.
-- `src/cli.ts`: `pnpm answer "question"` prints the answer, its status and its documents.
+- `src/index.ts`: what other packages may use: `ask(question, onToolCall)` and its types.
+- `src/cli.ts`: `pnpm answer "question"` prints the tool calls while it runs (on
+  stderr), then the answer, its status and its documents.
 - `src/agent.ts`: the agent, a LangGraph graph: ask the model -> use tools -> ask again, until the
   model writes text; then review, which ends the run or sends it back to the model. It
   fails after 24 steps.
