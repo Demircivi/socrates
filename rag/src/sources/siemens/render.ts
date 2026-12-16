@@ -146,7 +146,13 @@ function textOf(notes: Note[], categories: NoteCategory[]): string {
   return notes
     .filter((note) => categories.includes(note.category))
     .map((note) => note.text.replaceAll("\r\n", "\n").trim())
+    .map(escapeHeadings)
     .join("\n\n");
+}
+
+/** A line of Siemens's text that starts with "# " is not a heading of ours. */
+function escapeHeadings(text: string): string {
+  return text.replace(/^(?=#{1,6} )/gm, "\\");
 }
 
 function append(

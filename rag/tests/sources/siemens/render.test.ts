@@ -72,7 +72,7 @@ const ADVISORY = {
       cwe: { id: "CWE-2", name: "Other Weakness" },
       notes: [
         { category: "summary", text: "First part." },
-        { category: "summary", text: "Second part." },
+        { category: "summary", text: "Second part.\n# Not a heading" },
       ],
       product_status: { known_not_affected: ["2"] },
     },
@@ -98,6 +98,7 @@ CWE-2 Other Weakness
 First part.
 
 Second part.
+\\# Not a heading
 
 ## Products
 
