@@ -71,6 +71,9 @@ document. Chunks only need to be good enough to find it.
   - `keyword-search.ts`: `searchByKeywords` ranks each document by the BM25 score of its
     best chunk. Words are split by `unicode_words`, without stemming: it found every
     identifier, and keeping `CVE-2025-39844` whole was no better.
+  - `hybrid-search.ts`: `searchHybrid` merges the top 50 of both searches.
+  - `fusion.ts`: `fuseRankings`, reciprocal rank fusion: only positions count, because
+    the two scores are on different scales.
 - `src/eval/`
   - `questions.json`: the questions, each with the ids of every document that answers it.
     No advisory text.
