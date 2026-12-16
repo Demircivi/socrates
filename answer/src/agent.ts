@@ -11,8 +11,9 @@ import {
   StateGraph,
 } from "@langchain/langgraph";
 import { ToolNode } from "@langchain/langgraph/prebuilt";
+import { type DocumentReference, referenceDocuments } from "@socrates/rag";
 import { model } from "./model";
-import { type Answer, reviewAnswer } from "./review-answer";
+import { type ReviewedAnswer, reviewAnswer } from "./review-answer";
 import { tools } from "./tools";
 
 const INSTRUCTIONS = `You answer questions about Siemens security advisories.
@@ -34,7 +35,7 @@ enum Step {
 const State = Annotation.Root({
   ...MessagesAnnotation.spec,
   /** Set once an answer was accepted. */
-  answer: Annotation<Answer | undefined>,
+  answer: Annotation<ReviewedAnswer | undefined>,
 });
 
 // LangChain takes tools next to a JSON schema only when they are strict.
@@ -77,6 +78,11 @@ const agent = new StateGraph(State)
   .addConditionalEdges(Step.Review, afterReview)
   .compile();
 
+export interface Answer extends Omit<ReviewedAnswer, "documents"> {
+  /** Every document that was read, or found by exact lookup. */
+  readonly documents: DocumentReference[];
+}
+
 /** A tool the model is about to use, e.g. "search" with { question: "..." }. */
 export interface ToolCall {
   readonly name: string;
@@ -106,7 +112,8 @@ export async function ask(
     }
     const answer = update[Step.Review]?.answer;
     if (answer) {
-      return answer;
+      const documents = await referenceDocuments(answer.documents);
+      return { ...answer, documents };
     }
   }
   throw new Error("The agent ended without an answer");

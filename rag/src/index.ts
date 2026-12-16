@@ -9,6 +9,10 @@ export {
   readSection,
   type SectionResult,
 } from "./reading/read";
+export {
+  type DocumentReference,
+  referenceDocuments,
+} from "./reading/references";
 export type { RankedMatch } from "./retrieval/match";
 export { findDocumentsMentioning } from "./retrieval/mentions";
 export { search } from "./retrieval/search";

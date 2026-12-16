@@ -1,5 +1,5 @@
 import { AIMessage, type BaseMessage } from "@langchain/core/messages";
-import { readDocument } from "@socrates/rag";
+import { readDocument, referenceDocuments } from "@socrates/rag";
 import { beforeEach, expect, test, vi } from "vitest";
 import { AnswerStatus, ask } from "../src/index";
 
@@ -14,6 +14,10 @@ function read(): AIMessage {
 }
 
 const CLAIM = { text: "The answer.", document: "a" };
+
+function reference(id: string) {
+  return { id, title: "Title", url: "https://example.com" };
+}
 
 /** A final answer with the claim above, which is from document "a". */
 function found(): AIMessage {
@@ -34,6 +38,9 @@ function modelReplies(...replies: AIMessage[]): void {
 beforeEach(() => {
   invoke.mockReset();
   vi.mocked(readDocument).mockResolvedValue("Text of a");
+  vi.mocked(referenceDocuments).mockImplementation(async (ids) =>
+    ids.map(reference),
+  );
 });
 
 test("reads, then answers with what it read", async () => {
@@ -42,7 +49,7 @@ test("reads, then answers with what it read", async () => {
   expect(await ask("?")).toEqual({
     status: AnswerStatus.Answered,
     claims: [CLAIM],
-    documents: ["a"],
+    documents: [reference("a")],
   });
 });
 
@@ -63,7 +70,10 @@ test("sends an unread answer back, then takes the next one", async () => {
 
   const answer = await ask("?");
 
-  expect(answer).toMatchObject({ claims: [CLAIM], documents: ["a"] });
+  expect(answer).toMatchObject({
+    claims: [CLAIM],
+    documents: [reference("a")],
+  });
   const afterRejection: BaseMessage[] = invoke.mock.calls[1]?.[0];
   expect(afterRejection.at(-1)?.text).toContain("Not accepted.");
 });

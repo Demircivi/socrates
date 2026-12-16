@@ -1,7 +1,7 @@
 import { GraphRecursionError } from "@langchain/langgraph";
 import { closeDatabase } from "@socrates/rag";
-import { ask, type ToolCall } from "./agent";
-import { type Answer, AnswerStatus } from "./review-answer";
+import { type Answer, ask, type ToolCall } from "./agent";
+import { AnswerStatus } from "./review-answer";
 
 const USAGE = 'Usage: pnpm answer "question"';
 
@@ -29,15 +29,16 @@ function printAnswer({ status, claims, documents }: Answer): void {
   const lines =
     status === AnswerStatus.Answered
       ? claims.map(({ text, document }) => {
-          const number = documents.indexOf(document) + 1;
+          const number = documents.findIndex(({ id }) => id === document) + 1;
           return `${text} [${number}]`;
         })
       : [NO_ANSWER[status]];
-  const sources = documents.map((document, index) => {
+  const sources = documents.map(({ title, url }, index) => {
     const number = index + 1;
-    return `[${number}] ${document}`;
+    return `[${number}] ${title}\n    ${url}`;
   });
-  const output = ["", ...lines, "", ...sources].join("\n");
+  const sourceList = sources.length > 0 ? ["", "Sources:", ...sources] : [];
+  const output = ["", ...lines, ...sourceList].join("\n");
   console.log(output);
 }
 

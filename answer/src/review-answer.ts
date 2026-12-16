@@ -10,7 +10,7 @@ export enum AnswerStatus {
   NotInCorpus = "not_in_corpus",
 }
 
-export interface Answer {
+export interface ReviewedAnswer {
   readonly status: AnswerStatus;
   /** The answer, sentence by sentence; empty unless the status is answered. */
   readonly claims: Claim[];
@@ -20,7 +20,7 @@ export interface Answer {
 
 /** The answer, or why the model has to go on. */
 export type Review =
-  | { readonly accepted: true; readonly answer: Answer }
+  | { readonly accepted: true; readonly answer: ReviewedAnswer }
   | { readonly accepted: false; readonly reason: string };
 
 /** Checks the final answer of a conversation against what was really read. */
