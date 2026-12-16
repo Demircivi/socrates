@@ -55,8 +55,8 @@ document. Chunks only need to be good enough to find it.
 - `src/chunking/`
   - `tokens.ts`: `loadTokenCounter()` gives a function that counts tokens with the
     bge-m3 tokenizer at a pinned revision, whatever embedding model is in use. The
-    tokenizer (16 MB) is downloaded once into `.cache/`. The library crashes on very
-    long texts (about 125,000 tokens), so never count a whole document.
+    tokenizer (16 MB) is downloaded once into `.cache/`. Long texts are counted in
+    groups of lines, because the library crashes at about 125,000 tokens.
   - `chunker.ts`: `chunkDocument(document, countTokens, maxTokens = 512)` cuts
     `processedMarkdown` into texts, by heading, then by size. Every chunk starts with
     `<title> | <heading path>` (only the title before the first heading), which counts

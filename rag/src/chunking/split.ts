@@ -10,7 +10,7 @@ enum Separator {
 
 const SEPARATORS = Object.values(Separator);
 
-/** The tokenizer is slow on long texts and crashes on huge ones; these never fit. */
+/** Counting a long text is slow, and one this long never fits. */
 const MAX_COUNTABLE_CHARS = 20_000;
 
 /**

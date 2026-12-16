@@ -14,3 +14,12 @@ test(
   },
   DOWNLOAD_TIMEOUT_MS,
 );
+
+test("counts texts that are too long for the tokenizer", async () => {
+  const countTokens = await loadTokenCounter();
+  const line = "Update to V2.0 or later version";
+  const tokensPerLine = countTokens(line) - 2;
+  const lines = Array(50_000).fill(line);
+
+  expect(countTokens(lines.join("\n"))).toBe(tokensPerLine * 50_000 + 2);
+});
