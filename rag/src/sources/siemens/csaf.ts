@@ -106,6 +106,13 @@ const vulnerability = z.object({
   remediations: z.array(remediation).default([]),
 });
 
+/** Who found or reported the vulnerabilities. */
+const acknowledgment = z.object({
+  names: z.array(z.string()).default([]),
+  organization: z.string().optional(),
+  summary: z.string().optional(),
+});
+
 const csaf = z.object({
   document: z.object({
     /** Another version is an error, not a guess. */
@@ -118,12 +125,14 @@ const csaf = z.object({
         .transform((text) => new Date(text)),
     }),
     notes: z.array(note),
+    acknowledgments: z.array(acknowledgment).default([]),
   }),
   product_tree: productTree,
   vulnerabilities: z.array(vulnerability),
 });
 
 export type Note = z.infer<typeof note>;
+export type Acknowledgment = z.infer<typeof acknowledgment>;
 export type Branch = z.infer<typeof branch>;
 export type ProductTree = z.infer<typeof productTree>;
 export type Score = z.infer<typeof score>;

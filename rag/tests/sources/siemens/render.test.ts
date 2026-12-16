@@ -13,6 +13,15 @@ const ADVISORY = {
       { category: "summary", text: "Overview text." },
       { category: "general", text: "Boilerplate, dropped." },
     ],
+    acknowledgments: [
+      {
+        names: ["Ada Lovelace", "Alan Turing"],
+        organization: "Example Labs",
+        summary: "coordinated disclosure",
+      },
+      { organization: "Example Institute" },
+      { names: ["Grace Hopper"], summary: "reporting the vulnerability" },
+    ],
   },
   product_tree: {
     branches: [
@@ -105,6 +114,12 @@ Second part.
 - Product A >= 1.0 and < 2.0 | affected by CVE-0000-0001 (CVSS 9.0 CRITICAL) | vendor_fix: Update to V2
 - Product A on Product B | affected by CVE-0000-0001
 - Product B all versions | affected by CVE-0000-0001 (CVSS 5.3 MEDIUM), not affected by CVE-0000-0002 | none_available: No fix
+
+## Acknowledgments
+
+- Ada Lovelace, Alan Turing (Example Labs): coordinated disclosure
+- Example Institute
+- Grace Hopper: reporting the vulnerability
 `;
 
 test("renders an advisory as a document", () => {

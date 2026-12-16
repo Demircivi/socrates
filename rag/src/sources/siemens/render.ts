@@ -1,5 +1,6 @@
 import { type Document, linkedId } from "../../models";
 import {
+  type Acknowledgment,
   type Csaf,
   type Note,
   NoteCategory,
@@ -28,6 +29,7 @@ export function render(raw: Uint8Array): Document {
     renderOverview(csaf),
     ...csaf.vulnerabilities.map(renderCve),
     renderProducts(csaf),
+    ...renderAcknowledgments(csaf.document.acknowledgments),
   ];
   const markdown = sections.join("\n\n");
   return {
@@ -88,6 +90,28 @@ function renderProducts(csaf: Csaf): string {
   return `## Products\n\n${list}`;
 }
 
+/** Who found the vulnerabilities; no section when the advisory names nobody. */
+function renderAcknowledgments(acknowledgments: Acknowledgment[]): string[] {
+  if (acknowledgments.length === 0) {
+    return [];
+  }
+  const list = acknowledgments.map(acknowledgmentLine).join("\n");
+  return [`## Acknowledgments\n\n${list}`];
+}
+
+/** "- Ada Lovelace, Alan Turing (Example Labs): coordinated disclosure" */
+function acknowledgmentLine(acknowledgment: Acknowledgment): string {
+  const { names, organization, summary } = acknowledgment;
+  const people = names.join(", ");
+  const finder =
+    people && organization
+      ? `${people} (${organization})`
+      : people || organization;
+  const parts = [finder, summary].filter(Boolean);
+  const line = oneLine(parts.join(": "));
+  return `- ${line}`;
+}
+
 /** Product id to "affected by CVE-x (CVSS ...)" and "not affected by CVE-y". */
 function statusesByProduct(
   vulnerabilities: Vulnerability[],
@@ -128,10 +152,15 @@ function isCveWide(remediation: Remediation): boolean {
   return CVE_WIDE.has(remediation.category);
 }
 
-/** "vendor_fix: Update to V2", always on one line: the chunker splits at breaks. */
+/** "vendor_fix: Update to V2" */
 function remediationLine(remediation: Remediation): string {
-  const details = remediation.details.trim().replace(/\s+/g, " ");
+  const details = oneLine(remediation.details);
   return `${remediation.category}: ${details}`;
+}
+
+/** A list item must stay on one line: the chunker splits at line breaks. */
+function oneLine(text: string): string {
+  return text.trim().replace(/\s+/g, " ");
 }
 
 /** " (CVSS 7.0 HIGH)" */

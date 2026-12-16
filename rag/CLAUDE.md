@@ -138,6 +138,9 @@ CWE-125 Out-of-bounds Read
 
 ## Products
 - <product> <versions> | affected by CVE-2026-136161 (CVSS 7.5 HIGH), ... | vendor_fix: <text>
+
+## Acknowledgments
+- <names> (<organization>): <summary>
 ```
 
 - Mitigations and workarounds apply to a CVE, so they sit in its section, once.
@@ -145,4 +148,5 @@ CWE-125 Out-of-bounds Read
   for this product, and its own fixes (`vendor_fix`, `none_available`,
   `no_fix_planned`).
 - Every list item stays on one line, however long (one advisory lists 486 CVEs).
+- Acknowledgments say who found the vulnerabilities; about one advisory in ten has them.
 - Other notes (boilerplate), references, revision history and publisher are dropped.
