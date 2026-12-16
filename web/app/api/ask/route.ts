@@ -1,6 +1,6 @@
-import { ask } from "@socrates/answer";
 import { questionBody } from "../question";
-import { type AskEvent, AskEventType } from "./events";
+import type { AskEvent } from "./events";
+import { streamAnswer } from "./stream-answer";
 
 /** Answers a question. The response is one JSON event per line, sent as it happens. */
 export async function POST(request: Request): Promise<Response> {
@@ -8,26 +8,16 @@ export async function POST(request: Request): Promise<Response> {
   if (!body.success) {
     return Response.json({ error: "A question is needed" }, { status: 400 });
   }
-  const { question } = body.data;
-  const events = new ReadableStream<string>({
-    async start(controller) {
-      const send = (event: AskEvent) => {
-        const line = JSON.stringify(event);
-        controller.enqueue(`${line}\n`);
-      };
-      try {
-        const answer = await ask(question, ({ name, args }) =>
-          send({ type: AskEventType.Step, step: { name, args } }),
-        );
-        send({ type: AskEventType.Answer, answer });
-      } catch (error) {
-        console.error(error);
-        send({ type: AskEventType.Error, message: "No answer was reached" });
-      }
-      controller.close();
+  const lines = new TransformStream<AskEvent, string>({
+    transform(event, controller) {
+      const line = JSON.stringify(event);
+      controller.enqueue(`${line}\n`);
     },
   });
-  return new Response(events.pipeThrough(new TextEncoderStream()), {
+  const response = streamAnswer(body.data.question)
+    .pipeThrough(lines)
+    .pipeThrough(new TextEncoderStream());
+  return new Response(response, {
     headers: { "Content-Type": "application/x-ndjson" },
   });
 }
