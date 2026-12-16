@@ -1,4 +1,5 @@
 packages:
+  - answer
   - rag
 
 engineStrict: true

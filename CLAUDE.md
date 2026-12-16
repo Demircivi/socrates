@@ -20,9 +20,14 @@ down only. A package is added when its part starts.
 
 Ingests documents, retrieves chunks for a query, measures retrieval. No LLM.
 
+### answer
+
+Answers a question from the documents `rag` finds, with the documents it read, or says
+that they do not contain the answer.
+
 ### tbd
 
-answer (LLM, guards) and surfaces (API, UI, MCP), when their part starts.
+surfaces (API, UI, MCP), when their part starts.
 
 ## stack
 
@@ -43,8 +48,9 @@ answer (LLM, guards) and surfaces (API, UI, MCP), when their part starts.
 - Embedding models, rerankers and LLMs are reached over an OpenAI-compatible HTTP
   API; endpoint, model and key come from env.
 - Token counts use the bge-m3 tokenizer via `@huggingface/tokenizers`.
-- Configuration comes from `.env` (gitignored); `.env.example` lists every variable,
-  and a variable is added to both in the same step.
+- Configuration comes from `.env` (gitignored); `.env.example` lists every variable.
+  Both have the same sections in the same order, one per package, and change in the
+  same step.
 
 ## rules
 
