@@ -17,6 +17,12 @@ document. Chunks only need to be good enough to find it.
 ## Layout
 
 - `src/models.ts`: `Document`, `Chunk` and `linkedId`. Imports nothing.
+- `src/sources/`: one folder per source, holding everything specific to it. Shared
+  code never imports from it.
+  - `siemens/csaf.ts`: zod schemas for the CSAF 2.0 fields the render uses, and
+    `parseCsaf(raw)`. `csaf_version` must be `2.0`. Where unmodeled data would be lost
+    silently (product status, product tree), unknown fields are an error. Enums hold
+    every value the CSAF spec allows.
 - `src/storage/`: Postgres through Drizzle, everything in the `rag` schema.
   - `schema.ts`: the tables.
   - `migrations/`: generated from `schema.ts` with `pnpm db:generate --name <name>`,
