@@ -8,5 +8,8 @@ CLAUDE.local.md
 _tmp/
 _old/
 
+# dependencies
+node_modules/
+
 # macOS
 .DS_Store

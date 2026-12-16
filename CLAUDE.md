@@ -26,9 +26,10 @@ answer (LLM, guards) and surfaces (API, UI, MCP), when their part starts.
 
 ## stack
 
-- Node (LTS), TypeScript with `strict`.
-- pnpm workspace (via corepack, version pinned in `packageManager`). A package
-  imports only what its own `package.json` declares.
+- Node 26 (LTS; `engines` in `package.json`, enforced by `engineStrict`), TypeScript with
+  `strict`.
+- pnpm workspace; pnpm switches itself to the version in `packageManager`. A
+  package imports only what its own `package.json` declares.
 - Biome for lint and format, Vitest for tests.
 - zod validates external data at the boundary.
 - PostgreSQL with the ParadeDB extensions (`vector`, `pg_search`). One database;
