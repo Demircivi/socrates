@@ -88,6 +88,10 @@ document. Chunks only need to be good enough to find it.
   - `keyword-search.ts`: `searchByKeywords` ranks each document by the BM25 score of its
     best chunk. Words are split by `unicode_words`, without stemming: it found every
     identifier, and keeping `CVE-2025-39844` whole was no better.
+- `src/reading/`
+  - `outline.ts`: `outlineDocument(id)` gives title, url, date, size in tokens, overview
+    and the sections with their sizes, to decide what to read. Undefined for an unknown
+    id. Small for most documents; the longest section list has 554 entries.
 - `src/eval/`
   - `questions.json`: the questions, each with the ids of every document that answers it.
     No advisory text.
