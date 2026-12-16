@@ -19,6 +19,12 @@ document. Chunks only need to be good enough to find it.
 - `src/models.ts`: `Document`, `Chunk` and `linkedId`. Imports nothing.
 - `src/sources/`: one folder per source, holding everything specific to it. Shared
   code never imports from it.
+  - `siemens/fetch.ts`: `fetchAdvisories(known)` reads the feed, then yields the raw
+    bytes of every advisory that is new or newer than its stored `updated`, 0.5 s
+    apart. Writes nothing. Siemens returns 429 after about 260 to 360 requests in a
+    time window, whatever the delay, and sends no `Retry-After` (the block lasted
+    about 5 minutes in one measurement): fetch stops with `RateLimitedError`, and a
+    later run continues with what is missing.
   - `siemens/csaf.ts`: zod schemas for the CSAF 2.0 fields the render uses, and
     `parseCsaf(raw)`. `csaf_version` must be `2.0`. Where unmodeled data would be lost
     silently (product status, product tree), unknown fields are an error. Enums hold

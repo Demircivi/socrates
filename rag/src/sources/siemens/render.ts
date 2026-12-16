@@ -11,7 +11,7 @@ import {
 } from "./csaf";
 import { productNames } from "./product-names";
 
-const ID_PREFIX = "siemens";
+export const ID_PREFIX = "siemens";
 const HTML_ROOT = "https://cert-portal.siemens.com/productcert/html";
 
 /** Remediations that apply to a CVE as a whole, not to single products. */
