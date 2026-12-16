@@ -42,7 +42,7 @@ answer (LLM, guards) and surfaces (API, UI, MCP), when their part starts.
   them all.
 - Embedding models, rerankers and LLMs are reached over an OpenAI-compatible HTTP
   API; endpoint, model and key come from env.
-- Token counts use the bge-m3 tokenizer via `@huggingface/transformers`.
+- Token counts use the bge-m3 tokenizer via `@huggingface/tokenizers`.
 - Configuration comes from `.env` (gitignored); `.env.example` lists every variable,
   and a variable is added to both in the same step.
 

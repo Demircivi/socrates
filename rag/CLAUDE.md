@@ -42,6 +42,11 @@ document. Chunks only need to be good enough to find it.
     without network, in the layout below.
   - `siemens/product-names.ts`: each product id with its full name, version ranges
     made readable: `vers:intdot/>=1.0|<2.0` is `>= 1.0 and < 2.0`.
+- `src/chunking/`
+  - `tokens.ts`: `loadTokenCounter()` gives a function that counts tokens with the
+    bge-m3 tokenizer at a pinned revision, whatever embedding model is in use. The
+    tokenizer (16 MB) is downloaded once into `.cache/`. The library crashes on very
+    long texts (about 125,000 tokens), so never count a whole document.
 - `src/storage/`: Postgres through Drizzle, everything in the `rag` schema.
   - `schema.ts`: the tables.
   - `db.ts`: `db`, the one database handle, imported where it is needed and never
