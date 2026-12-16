@@ -10,4 +10,10 @@ retrieval; it only uses what that package exports.
 - `src/tools.ts`: the five functions of `@socrates/rag` as tools. Each result carries its
   sources: the documents that were read, or found by exact lookup. The model does not see
   them. A search result or an outline is no source.
-- `tests/`: no model server and no database; `@socrates/rag` is mocked.
+- `src/review-answer.ts`: `reviewAnswer(messages)` reviews the answer that ends a conversation.
+  The model is asked one thing: did the documents contain what the user asked for? The
+  status follows from that and from what was really read: `answered`, `not_in_documents`
+  or `not_in_corpus`. An empty answer, or one found without reading, is sent back.
+  - The request must look like the agent's (same settings, same tools), or the server
+    reads the whole conversation again.
+- `tests/`: no model server and no database; the model and `@socrates/rag` are mocked.
