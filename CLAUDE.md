@@ -54,6 +54,10 @@ answer (LLM, guards) and surfaces (API, UI, MCP), when their part starts.
 - Every function does one job, and its name says what that job is.
 - TypeScript `enum` wherever a value comes from a fixed set; no comparing against string
   literals.
-- No function calls or expressions inside template literal placeholders: compute
-  the value into a named variable first.
+- No nested calls where the inner result has a meaning of its own, and no calls or
+  expressions inside template literal placeholders: compute the value into a named
+  variable first.
+- Use what Node or the language already provides before writing a helper.
 - Stop and report at the end of each part.
+- "chat" in a message (e.g. "chat only") is a pause: discuss the topic, change no
+  files and run nothing that changes state, until the decision is made.

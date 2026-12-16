@@ -133,6 +133,7 @@ export type Csaf = z.infer<typeof csaf>;
 
 /** Validates one raw advisory; throws when it is not the CSAF we expect. */
 export function parseCsaf(raw: Uint8Array): Csaf {
-  const json = new TextDecoder().decode(raw);
-  return csaf.parse(JSON.parse(json));
+  const text = new TextDecoder().decode(raw);
+  const json = JSON.parse(text);
+  return csaf.parse(json);
 }
