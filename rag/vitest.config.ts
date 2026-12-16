@@ -6,9 +6,11 @@ export default defineConfig({
     // Storage tests share one database, so test files run one after another.
     fileParallelism: false,
     globalSetup: "./tests/create-test-database.ts",
-    // Tests never see the real database, not even when no test database is set.
+    // Tests never see the real database or embedding server, whatever .env says.
     env: {
       RAG_DATABASE_URL: testDatabaseUrl ?? "postgresql://no-test-database",
+      RAG_EMBEDDING_BASE_URL: "http://embedding.test/v1",
+      RAG_EMBEDDING_MODEL: "test-model",
     },
   },
 });

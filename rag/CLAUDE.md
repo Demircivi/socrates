@@ -56,6 +56,9 @@ document. Chunks only need to be good enough to find it.
     source's render escapes such lines in quoted text (`\# `).
   - `split.ts`: cuts a text at the best separator that fits (paragraph, line, sentence,
     word) and fills pieces greedily. No overlap.
+- `src/embedding/embedder.ts`: `embed(texts)` gives one vector of 1,024 numbers per
+  text, in the same order, from the OpenAI-compatible server in `RAG_EMBEDDING_*`.
+  Sends 64 texts per request; a vector of another size is an error.
 - `src/storage/`: Postgres through Drizzle, everything in the `rag` schema.
   - `schema.ts`: the tables.
   - `db.ts`: `db`, the one database handle, imported where it is needed and never
@@ -71,8 +74,8 @@ document. Chunks only need to be good enough to find it.
   text. Storage tests run on the database in `RAG_TEST_DATABASE_URL` and empty it;
   without that variable they are skipped. `create-test-database.ts` runs once before
   all tests: it creates the database if missing and applies the migrations.
-- `vitest.config.ts`: points `RAG_DATABASE_URL` at the test database, so tests never
-  see the real one.
+- `vitest.config.ts`: points the environment at the test database and at no embedding
+  server, so tests never see the real ones.
 
 ## Model
 
