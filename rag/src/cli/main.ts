@@ -5,15 +5,18 @@ import { siemens } from "../sources/siemens";
 import type { Source } from "../sources/source";
 import { db } from "../storage/db";
 import { buildIndex } from "./build-index";
+import { evaluate } from "./evaluate";
 import { ingest } from "./ingest";
 
 const USAGE = `Usage:
   pnpm rag ingest siemens   store new and changed documents
-  pnpm rag index            chunk and embed documents that have no chunks yet`;
+  pnpm rag index            chunk and embed documents that have no chunks yet
+  pnpm rag eval             measure the search on the eval questions`;
 
 enum Command {
   Ingest = "ingest",
   Index = "index",
+  Eval = "eval",
 }
 
 enum SourceName {
@@ -27,6 +30,7 @@ const SOURCES: Record<SourceName, Source> = {
 const commandLine = z.union([
   z.tuple([z.literal(Command.Ingest), z.enum(SourceName)]),
   z.tuple([z.literal(Command.Index)]),
+  z.tuple([z.literal(Command.Eval)]),
 ]);
 
 async function run(): Promise<void> {
@@ -41,6 +45,8 @@ async function run(): Promise<void> {
       return ingest(SOURCES[sourceName]);
     case Command.Index:
       return buildIndex();
+    case Command.Eval:
+      return evaluate();
   }
 }
 

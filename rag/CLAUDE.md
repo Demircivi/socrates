@@ -25,6 +25,8 @@ document. Chunks only need to be good enough to find it.
   - `build-index.ts`: `pnpm rag index` chunks, embeds and stores every document that has
     no chunks, one document at a time, so the next run continues an interrupted one.
     To index everything again, empty `rag.chunks` first.
+  - `evaluate.ts`: `pnpm rag eval` asks every answerable question and prints the metrics
+    per question kind, then the questions whose right document was not found.
 - `src/errors.ts`: `ExpectedError`, a failure we anticipate, such as a rate limit.
 - `src/env.ts`: the environment variables, read from the root `.env`; variables that
   are already set win.
@@ -62,6 +64,17 @@ document. Chunks only need to be good enough to find it.
 - `src/embedding/embedder.ts`: `embed(texts)` gives one vector of 1,024 numbers per
   text, in the same order, from the OpenAI-compatible server in `RAG_EMBEDDING_*`.
   Sends 64 texts per request; a vector of another size is an error.
+- `src/retrieval/`: a search takes a question and a limit, and gives document ids, best
+  first.
+  - `vector-search.ts`: `searchByVector` ranks each document by its closest chunk. It
+    compares every chunk, without an index.
+- `src/eval/`
+  - `questions.json`: the questions, each with the ids of every document that answers it.
+    No advisory text.
+  - `questions.ts`: loads them; `QuestionKind`. Unanswerable questions are kept but not
+    measured: a search always returns something.
+  - `metrics.ts`: hit (at least one right document found), recall (share of the right
+    documents found) and reciprocal rank (position of the first right one).
 - `src/storage/`: Postgres through Drizzle, everything in the `rag` schema.
   - `schema.ts`: the tables.
   - `db.ts`: `db`, the one database handle, imported where it is needed and never

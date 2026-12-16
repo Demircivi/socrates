@@ -1,0 +1,163 @@
+[
+  {
+    "kind": "semantic",
+    "question": "Can someone find out which accounts exist by using the password reset page of a Mendix app?",
+    "documents": ["siemens:SSA-295483", "siemens:SSA-699404"]
+  },
+  {
+    "kind": "semantic",
+    "question": "Can an attacker secretly log me in to a PLC's web page under their own account?",
+    "documents": ["siemens:SSA-478960"]
+  },
+  {
+    "kind": "semantic",
+    "question": "Does any building automation controller send the administrator password over the network unencrypted?",
+    "documents": ["siemens:SSA-703715"]
+  },
+  {
+    "kind": "semantic",
+    "question": "Which devices can be taken down by opening many FTP connections without completing them?",
+    "documents": ["siemens:SSA-313313", "siemens:SSA-935500"]
+  },
+  {
+    "kind": "semantic",
+    "question": "Can disturbing the chip with an electromagnetic pulse break the security of a small logic controller?",
+    "documents": ["siemens:SSA-844582"]
+  },
+  {
+    "kind": "semantic",
+    "question": "Is there a power meter whose admin access is protected only by a short number that can be guessed?",
+    "documents": ["siemens:SSA-850560"]
+  },
+  {
+    "kind": "semantic",
+    "question": "Can a logged-in user break a protection relay for good by sending it a bad configuration file?",
+    "documents": ["siemens:SSA-139483"]
+  },
+  {
+    "kind": "semantic",
+    "question": "Can someone get into an electric car charger through the plug?",
+    "documents": ["siemens:SSA-126399"]
+  },
+  {
+    "kind": "identifier",
+    "question": "What is CVE-2025-39844?",
+    "documents": ["siemens:SSA-032379"]
+  },
+  {
+    "kind": "identifier",
+    "question": "What is CVE-2018-0732 and which product has it?",
+    "documents": ["siemens:SSA-419820"]
+  },
+  {
+    "kind": "identifier",
+    "question": "Which advisories cover CVE-2022-0778?",
+    "documents": [
+      "siemens:SSA-019200",
+      "siemens:SSA-028723",
+      "siemens:SSA-108696",
+      "siemens:SSA-398330",
+      "siemens:SSA-712929"
+    ]
+  },
+  {
+    "kind": "identifier",
+    "question": "Which products are affected by CVE-2026-111497?",
+    "documents": [
+      "siemens:SSA-045512",
+      "siemens:SSA-242944",
+      "siemens:SSA-443410",
+      "siemens:SSA-678870",
+      "siemens:SSA-898633"
+    ]
+  },
+  {
+    "kind": "identifier",
+    "question": "CVE-2019-8259 affected versions",
+    "documents": ["siemens:SSA-286838", "siemens:SSA-940818"]
+  },
+  {
+    "kind": "identifier",
+    "question": "What is SSA-852501 about?",
+    "documents": ["siemens:SSA-852501"]
+  },
+  {
+    "kind": "identifier",
+    "question": "Which Siemens products are hit by Log4Shell?",
+    "documents": [
+      "siemens:SSA-397453",
+      "siemens:SSA-479842",
+      "siemens:SSA-661247",
+      "siemens:SSA-714170"
+    ]
+  },
+  {
+    "kind": "product_fix",
+    "question": "What should I do about the PUT/GET issue on S7-1500?",
+    "documents": ["siemens:SSA-100665"]
+  },
+  {
+    "kind": "product_fix",
+    "question": "Which Ruggedcom ROX version fixes the command injection in feature key installation?",
+    "documents": ["siemens:SSA-078743"]
+  },
+  {
+    "kind": "product_fix",
+    "question": "Is the SENTRON Powercenter 1000 affected by the Bluetooth pairing problem?",
+    "documents": ["siemens:SSA-620799"]
+  },
+  {
+    "kind": "product_fix",
+    "question": "How do I protect a SIPROTEC 4 7SJ66 against URGENT/11?",
+    "documents": ["siemens:SSA-617233"]
+  },
+  {
+    "kind": "product_fix",
+    "question": "Which update fixes the Insyde BIOS vulnerabilities on the RUGGEDCOM APE1808?",
+    "documents": ["siemens:SSA-450613", "siemens:SSA-957369"]
+  },
+  {
+    "kind": "product_fix",
+    "question": "We use Mendix Encryption 10.0.0 and never set our own key. What now?",
+    "documents": ["siemens:SSA-998949"]
+  },
+  {
+    "kind": "product_fix",
+    "question": "Which WinCC update stops database users from running commands on the host?",
+    "documents": ["siemens:SSA-550198"]
+  },
+  {
+    "kind": "product_fix",
+    "question": "Does SINUMERIK Edge check the server certificate, and is there a fix?",
+    "documents": ["siemens:SSA-523250"]
+  },
+  {
+    "kind": "product_fix",
+    "question": "Someone can crash our Automation License Manager over the network. How do we stop that?",
+    "documents": [
+      "siemens:SSA-103653",
+      "siemens:SSA-158827",
+      "siemens:SSA-783261"
+    ]
+  },
+  {
+    "kind": "unanswerable",
+    "question": "Which Siemens products are affected by Heartbleed?",
+    "documents": []
+  },
+  {
+    "kind": "unanswerable",
+    "question": "What is CVE-2031-10001?",
+    "documents": []
+  },
+  {
+    "kind": "unanswerable",
+    "question": "How do I patch a Schneider Modicon M340?",
+    "documents": []
+  },
+  {
+    "kind": "unanswerable",
+    "question": "How many critical advisories were published in 2026?",
+    "documents": []
+  }
+]
