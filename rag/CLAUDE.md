@@ -16,6 +16,7 @@ document. Chunks only need to be good enough to find it.
 
 ## Layout
 
+- `src/index.ts`: what other packages may use; `exports` in `package.json` hides the rest.
 - `src/models.ts`: `Document`, `Chunk` and `linkedId`. Imports nothing.
 - `src/cli/`: the `rag` command, run from the root as `pnpm rag <command>`.
   - `main.ts`: reads the command line and runs the command. An `ExpectedError` is shown
