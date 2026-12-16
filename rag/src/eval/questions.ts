@@ -4,6 +4,11 @@ import questionFile from "./questions.json";
 export enum QuestionKind {
   /** Asks about a meaning, in other words than the document uses. */
   Semantic = "semantic",
+  /**
+   * Says what a device does ("protection relay") where the document only has its
+   * product name ("SIPROTEC 5").
+   */
+  DeviceByFunction = "device_by_function",
   /** Names a CVE, an advisory or a well-known vulnerability. */
   Identifier = "identifier",
   /** Asks what to do about a product. */

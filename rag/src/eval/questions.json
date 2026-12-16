@@ -11,11 +11,6 @@
   },
   {
     "kind": "semantic",
-    "question": "Does any building automation controller send the administrator password over the network unencrypted?",
-    "documents": ["siemens:SSA-703715"]
-  },
-  {
-    "kind": "semantic",
     "question": "Which devices can be taken down by opening many FTP connections without completing them?",
     "documents": ["siemens:SSA-313313", "siemens:SSA-935500"]
   },
@@ -26,18 +21,48 @@
   },
   {
     "kind": "semantic",
+    "question": "Can someone get into an electric car charger through the plug?",
+    "documents": ["siemens:SSA-126399"]
+  },
+  {
+    "kind": "device_by_function",
+    "question": "Does any building automation controller send the administrator password over the network unencrypted?",
+    "documents": ["siemens:SSA-703715"]
+  },
+  {
+    "kind": "device_by_function",
     "question": "Is there a power meter whose admin access is protected only by a short number that can be guessed?",
     "documents": ["siemens:SSA-850560"]
   },
   {
-    "kind": "semantic",
+    "kind": "device_by_function",
     "question": "Can a logged-in user break a protection relay for good by sending it a bad configuration file?",
     "documents": ["siemens:SSA-139483"]
   },
   {
-    "kind": "semantic",
-    "question": "Can someone get into an electric car charger through the plug?",
-    "documents": ["siemens:SSA-126399"]
+    "kind": "device_by_function",
+    "question": "Can someone put their own firmware on a motor drive because its boot process is not locked?",
+    "documents": ["siemens:SSA-787280"]
+  },
+  {
+    "kind": "device_by_function",
+    "question": "Can a stranger get onto the screen of our CNC milling machine because the remote desktop password is not checked properly?",
+    "documents": ["siemens:SSA-177847"]
+  },
+  {
+    "kind": "device_by_function",
+    "question": "If somebody plugs into a substation protection relay on site, can they get a developer console on it?",
+    "documents": ["siemens:SSA-687955"]
+  },
+  {
+    "kind": "device_by_function",
+    "question": "Can anyone on the network replace the firmware of the controllers that run our heating and ventilation without logging in?",
+    "documents": ["siemens:SSA-824231"]
+  },
+  {
+    "kind": "device_by_function",
+    "question": "Can restoring a manipulated backup compromise the server of our door access system?",
+    "documents": ["siemens:SSA-992434"]
   },
   {
     "kind": "identifier",
@@ -192,6 +217,11 @@
   {
     "kind": "unanswerable",
     "question": "How many critical advisories were published in 2026?",
+    "documents": []
+  },
+  {
+    "kind": "unanswerable",
+    "question": "How to reinstall OS on my MacBook Pro?",
     "documents": []
   }
 ]
