@@ -31,7 +31,8 @@ answer (LLM, guards) and surfaces (API, UI, MCP), when their part starts.
   types. Packages extend `tsconfig.base.json`.
 - pnpm workspace; pnpm switches itself to the version in `packageManager`. A
   package imports only what its own `package.json` declares.
-- Biome for lint and format (`pnpm lint`, `pnpm format`), Vitest for tests.
+- Biome for lint and format (`pnpm lint`, `pnpm format`).
+- Vitest for tests (`pnpm test`), in each package's `tests/`.
 - zod validates external data at the boundary.
 - PostgreSQL with the ParadeDB extensions (`vector`, `pg_search`). One database;
   each package owns one schema named after it and its migrations, reads its own
