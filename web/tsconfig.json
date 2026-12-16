@@ -5,5 +5,11 @@
     "jsx": "react-jsx",
     "plugins": [{ "name": "next" }]
   },
-  "include": ["app", "next.config.ts", "next-env.d.ts", ".next/types/**/*.ts"]
+  "include": [
+    "app",
+    "components",
+    "next.config.ts",
+    "next-env.d.ts",
+    ".next/types/**/*.ts"
+  ]
 }

@@ -1,7 +1,18 @@
-import { referenceDocuments, search } from "@socrates/rag";
+import {
+  type DocumentReference,
+  referenceDocuments,
+  search,
+} from "@socrates/rag";
 import { questionBody } from "../question";
 
 const LIMIT = 5;
+
+export interface SearchResult {
+  readonly document: DocumentReference;
+  /** The passage that matched, with the title and heading on its first line. */
+  readonly text: string;
+  readonly relevance: number;
+}
 
 /** The documents that fit a question best, without a language model. */
 export async function POST(request: Request): Promise<Response> {
@@ -12,10 +23,10 @@ export async function POST(request: Request): Promise<Response> {
   const matches = await search(body.data.question, LIMIT);
   const ids = matches.map(({ documentId }) => documentId);
   const documents = await referenceDocuments(ids);
-  const results = matches.map(({ documentId, text, relevance }) => ({
-    document: documents.find(({ id }) => id === documentId),
-    text,
-    relevance,
-  }));
+  const results: SearchResult[] = documents.flatMap((document) =>
+    matches
+      .filter(({ documentId }) => documentId === document.id)
+      .map(({ text, relevance }) => ({ document, text, relevance })),
+  );
   return Response.json(results);
 }

@@ -27,7 +27,7 @@ that they do not contain the answer.
 
 ### web
 
-The HTTP endpoints over `rag` and `answer`, and later the screens.
+The HTTP endpoints over `rag` and `answer`, and the screens.
 
 ### tbd
 
