@@ -92,6 +92,10 @@ document. Chunks only need to be good enough to find it.
   - `outline.ts`: `outlineDocument(id)` gives title, url, date, size in tokens, overview
     and the sections with their sizes, to decide what to read. Undefined for an unknown
     id. Small for most documents; the longest section list has 554 entries.
+  - `read.ts`: `readDocument(id)` gives the full text, and refuses a document of more than
+    8,000 tokens instead of cutting it. `readSection(id, heading)` gives one section in
+    full, however long, or the list of sections when the heading is unknown. Both give
+    undefined for an unknown id.
 - `src/eval/`
   - `questions.json`: the questions, each with the ids of every document that answers it.
     No advisory text.
