@@ -4,7 +4,7 @@ import {
   ToolMessage,
 } from "@langchain/core/messages";
 import { z } from "zod";
-import { model } from "./model";
+import { modelThatChooses } from "./model";
 import { tools } from "./tools";
 
 export enum AnswerStatus {
@@ -34,12 +34,9 @@ enum Finding {
 
 const QUESTION = `Did the documents contain what the user asked for? Write ${Finding.Found}, or ${Finding.NotFound} when they do not say it, even if you read documents about the topic.`;
 
-// Same model, settings and tools as the agent, although no tool is called here: the
-// prompt then starts the same, and the server reuses its cache instead of reading the
-// whole conversation again. `structured_outputs` is understood by vLLM and oMLX.
-const reviewer = model.bindTools(tools, {
-  structured_outputs: { choice: Object.values(Finding) },
-} as object);
+// The agent's tools, although none is called here: the prompt then starts the same,
+// and the server reuses its cache instead of reading the whole conversation again.
+const reviewer = modelThatChooses(Object.values(Finding)).bindTools(tools);
 
 /** Reviews the answer that ends a conversation. */
 export async function reviewAnswer(messages: BaseMessage[]): Promise<Review> {

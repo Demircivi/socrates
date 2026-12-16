@@ -3,7 +3,9 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { AnswerStatus, reviewAnswer } from "../src/review-answer";
 
 const invoke = vi.hoisted(() => vi.fn());
-vi.mock("../src/model", () => ({ model: { bindTools: () => ({ invoke }) } }));
+vi.mock("../src/model", () => ({
+  modelThatChooses: () => ({ bindTools: () => ({ invoke }) }),
+}));
 vi.mock("@socrates/rag");
 
 /** A conversation in which each tool result had these sources. */
