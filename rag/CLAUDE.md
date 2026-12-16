@@ -17,10 +17,17 @@ document. Chunks only need to be good enough to find it.
 ## Layout
 
 - `src/models.ts`: `Document`, `Chunk` and `linkedId`. Imports nothing.
+- `src/cli/`: the `rag` command, run from the root as `pnpm rag <command>`.
+  - `main.ts`: reads the command line and runs the command. An `ExpectedError` is shown
+    as its message only, any other error in full.
+  - `ingest.ts`: `pnpm rag ingest siemens` stores every new or changed document of a
+    source, each as soon as it arrives, so the next run continues an interrupted one.
+- `src/errors.ts`: `ExpectedError`, a failure we anticipate, such as a rate limit.
 - `src/env.ts`: the environment variables, read from the root `.env`; variables that
   are already set win.
-- `src/sources/`: one folder per source, holding everything specific to it. Shared
-  code never imports from it.
+- `src/sources/`: one folder per source, holding everything specific to it and
+  exporting one `Source`. Only `cli/main.ts` knows which sources exist.
+  - `source.ts`: `Source`, what a source provides: `idPrefix`, `fetch`, `render`.
   - `siemens/fetch.ts`: `fetchAdvisories(known)` reads the feed, then yields the raw
     bytes of every advisory that is new or newer than its stored `updated`, 0.5 s
     apart. Writes nothing. Siemens returns 429 after about 260 to 360 requests in a

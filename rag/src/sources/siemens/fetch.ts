@@ -1,5 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { z } from "zod";
+import { ExpectedError } from "../../errors";
 import { linkedId } from "../../models";
 import { ID_PREFIX } from "./render";
 
@@ -23,7 +24,7 @@ const feedFile = z.object({
 
 type FeedEntry = z.infer<typeof feedEntry>;
 
-export class RateLimitedError extends Error {
+export class RateLimitedError extends ExpectedError {
   override name = "RateLimitedError";
 
   constructor() {
