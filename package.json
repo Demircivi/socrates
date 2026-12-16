@@ -15,6 +15,7 @@
   "scripts": {
     "lint": "biome check --error-on-warnings",
     "format": "biome check --write",
-    "test": "vitest run"
+    "test": "vitest run",
+    "typecheck": "pnpm -r typecheck"
   }
 }

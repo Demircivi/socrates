@@ -1,0 +1,8 @@
+{
+  "name": "@socrates/rag",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc"
+  }
+}

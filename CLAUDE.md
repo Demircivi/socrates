@@ -28,7 +28,7 @@ answer (LLM, guards) and surfaces (API, UI, MCP), when their part starts.
 
 - Node 26 (LTS; `engines` in `package.json`, enforced by `engineStrict`).
 - TypeScript with `strict`, run directly with `tsx`, no build step; `tsc` only checks
-  types. Packages extend `tsconfig.base.json`.
+  types (`pnpm typecheck`). Packages extend `tsconfig.base.json`.
 - pnpm workspace; pnpm switches itself to the version in `packageManager`. A
   package imports only what its own `package.json` declares.
 - Biome for lint and format (`pnpm lint`, `pnpm format`).
