@@ -17,6 +17,13 @@ document. Chunks only need to be good enough to find it.
 ## Layout
 
 - `src/models.ts`: `Document`, `Chunk` and `linkedId`. Imports nothing.
+- `src/storage/`: Postgres through Drizzle, everything in the `rag` schema.
+  - `schema.ts`: the tables.
+  - `migrations/`: generated from `schema.ts` with `pnpm db:generate --name <name>`,
+    applied with `pnpm db:migrate`, recorded in `rag.migrations`. Never edited after
+    they are applied.
+- `drizzle.config.ts`: drizzle-kit settings; reads `RAG_DATABASE_URL` from the root
+  `.env` or the environment.
 - `tests/`: mirrors `src/`. Tests use small made-up documents, never real advisory
   text.
 
