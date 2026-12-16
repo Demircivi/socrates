@@ -52,6 +52,8 @@ answer (LLM, guards) and surfaces (API, UI, MCP), when their part starts.
 - No secrets in the repo.
 - Small commits, one concern each, on `main`.
 - Every function does one job, and its name says what that job is.
+- A function that may find nothing returns `undefined` and its name starts with
+  `try` (`tryParseHeading`).
 - TypeScript `enum` wherever a value comes from a fixed set; no comparing against string
   literals.
 - No nested calls where the inner result has a meaning of its own, and no calls or

@@ -47,6 +47,15 @@ document. Chunks only need to be good enough to find it.
     bge-m3 tokenizer at a pinned revision, whatever embedding model is in use. The
     tokenizer (16 MB) is downloaded once into `.cache/`. The library crashes on very
     long texts (about 125,000 tokens), so never count a whole document.
+  - `chunker.ts`: `chunkDocument(document, countTokens, maxTokens = 512)` cuts
+    `processedMarkdown` by heading, then by size. Every chunk starts with
+    `<title> | <heading path>` (only the title before the first heading), which counts
+    toward `maxTokens`.
+  - `sections.ts`: the text under each heading; nested headings become a path,
+    `Install > Network`. Every line of one to six `#` and a space is a heading, so a
+    source's render escapes such lines in quoted text (`\# `).
+  - `split.ts`: cuts a text at the best separator that fits (paragraph, line, sentence,
+    word) and fills pieces greedily. No overlap.
 - `src/storage/`: Postgres through Drizzle, everything in the `rag` schema.
   - `schema.ts`: the tables.
   - `db.ts`: `db`, the one database handle, imported where it is needed and never

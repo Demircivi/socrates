@@ -1,5 +1,5 @@
 import { defineConfig } from "vitest/config";
-import { testDatabaseUrl } from "./src/env";
+import { testDatabaseUrl } from "./src/env.ts";
 
 export default defineConfig({
   test: {
