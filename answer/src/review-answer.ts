@@ -1,11 +1,5 @@
-import {
-  type BaseMessage,
-  HumanMessage,
-  ToolMessage,
-} from "@langchain/core/messages";
-import { z } from "zod";
-import { modelThatChooses } from "./model";
-import { tools } from "./tools";
+import { type BaseMessage, ToolMessage } from "@langchain/core/messages";
+import { type Claim, finalAnswer } from "./final-answer";
 
 export enum AnswerStatus {
   /** The documents contain what the user asked for. */
@@ -16,48 +10,49 @@ export enum AnswerStatus {
   NotInCorpus = "not_in_corpus",
 }
 
-/** What is known about an answer, or why the model has to go on. */
-export type Review =
-  | {
-      readonly accepted: true;
-      readonly status: AnswerStatus;
-      /** Every document that was read, or found by exact lookup. */
-      readonly documents: string[];
-    }
-  | { readonly accepted: false; readonly reason: string };
-
-/** The only words the model can write when asked about its answer. */
-enum Finding {
-  Found = "found",
-  NotFound = "not_found",
+export interface Answer {
+  readonly status: AnswerStatus;
+  /** The answer, sentence by sentence; empty unless the status is answered. */
+  readonly claims: Claim[];
+  /** The ids of every document that was read, or found by exact lookup. */
+  readonly documents: string[];
 }
 
-const QUESTION = `Did the documents contain what the user asked for? Write ${Finding.Found}, or ${Finding.NotFound} when they do not say it, even if you read documents about the topic.`;
+/** The answer, or why the model has to go on. */
+export type Review =
+  | { readonly accepted: true; readonly answer: Answer }
+  | { readonly accepted: false; readonly reason: string };
 
-// The agent's tools, although none is called here: the prompt then starts the same,
-// and the server reuses its cache instead of reading the whole conversation again.
-const reviewer = modelThatChooses(Object.values(Finding)).bindTools(tools);
-
-/** Reviews the answer that ends a conversation. */
-export async function reviewAnswer(messages: BaseMessage[]): Promise<Review> {
-  const answer = messages.at(-1)?.text ?? "";
-  if (answer.trim() === "") {
-    return { accepted: false, reason: "Your answer is empty. Write it." };
-  }
-  const reply = await reviewer.invoke([
-    ...messages,
-    new HumanMessage(QUESTION),
-  ]);
-  const finding = z.enum(Finding).parse(reply.text.trim());
+/** Checks the final answer of a conversation against what was really read. */
+export function reviewAnswer(messages: BaseMessage[]): Review {
+  const reply = messages.at(-1)?.text ?? "";
+  const { found, claims } = finalAnswer.parse(JSON.parse(reply));
   const documents = documentsRead(messages);
-  if (finding === Finding.Found && documents.length === 0) {
-    return {
-      accepted: false,
-      reason:
-        "You have not read any document. Read the ones your answer is based on.",
-    };
+  if (!found) {
+    const status =
+      documents.length > 0
+        ? AnswerStatus.NotInDocuments
+        : AnswerStatus.NotInCorpus;
+    return { accepted: true, answer: { status, claims: [], documents } };
   }
-  return { accepted: true, status: statusOf(finding, documents), documents };
+  if (claims.length === 0) {
+    return rejected("You found the answer, but gave no claims.");
+  }
+  const unread = claims
+    .map((claim) => claim.document)
+    .filter((document) => !documents.includes(document));
+  if (unread.length > 0) {
+    const list = [...new Set(unread)].join(", ");
+    return rejected(
+      `You have not read ${list}. Read it, or leave out what you took from it.`,
+    );
+  }
+  const status = AnswerStatus.Answered;
+  return { accepted: true, answer: { status, claims, documents } };
+}
+
+function rejected(reason: string): Review {
+  return { accepted: false, reason };
 }
 
 /** The sources that the tool results of a conversation carry, each once. */
@@ -66,14 +61,4 @@ function documentsRead(messages: BaseMessage[]): string[] {
     .filter((message) => message instanceof ToolMessage)
     .flatMap((message): string[] => message.artifact ?? []);
   return [...new Set(sources)];
-}
-
-/** The model says whether it found the answer; what it read, we know better. */
-function statusOf(finding: Finding, documents: string[]): AnswerStatus {
-  if (finding === Finding.Found) {
-    return AnswerStatus.Answered;
-  }
-  return documents.length > 0
-    ? AnswerStatus.NotInDocuments
-    : AnswerStatus.NotInCorpus;
 }

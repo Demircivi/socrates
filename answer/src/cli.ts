@@ -1,6 +1,7 @@
 import { GraphRecursionError } from "@langchain/langgraph";
 import { closeDatabase } from "@socrates/rag";
 import { ask, type ToolCall } from "./agent";
+import { type Answer, AnswerStatus } from "./review-answer";
 
 const USAGE = 'Usage: pnpm answer "question"';
 
@@ -11,11 +12,33 @@ async function run(): Promise<void> {
     process.exitCode = 1;
     return;
   }
-  const { status, text, documents } = await ask(question, printToolCall);
-  const sources = documents.join(", ") || "none";
-  console.log(`\n${text}\n`);
-  console.log(`status:    ${status}`);
-  console.log(`documents: ${sources}`);
+  const answer = await ask(question, printToolCall);
+  printAnswer(answer);
+}
+
+const NO_ANSWER: Record<
+  Exclude<AnswerStatus, AnswerStatus.Answered>,
+  string
+> = {
+  [AnswerStatus.NotInDocuments]: "The documents do not say it.",
+  [AnswerStatus.NotInCorpus]: "There is no document about it.",
+};
+
+/** The claims with the numbers of their documents, then the documents. */
+function printAnswer({ status, claims, documents }: Answer): void {
+  const lines =
+    status === AnswerStatus.Answered
+      ? claims.map(({ text, document }) => {
+          const number = documents.indexOf(document) + 1;
+          return `${text} [${number}]`;
+        })
+      : [NO_ANSWER[status]];
+  const sources = documents.map((document, index) => {
+    const number = index + 1;
+    return `[${number}] ${document}`;
+  });
+  const output = ["", ...lines, "", ...sources].join("\n");
+  console.log(output);
 }
 
 /** On stderr, so that only the answer goes to stdout. */

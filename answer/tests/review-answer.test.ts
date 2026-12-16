@@ -1,65 +1,50 @@
 import { AIMessage, HumanMessage, ToolMessage } from "@langchain/core/messages";
-import { beforeEach, expect, test, vi } from "vitest";
+import { expect, test } from "vitest";
+import type { Claim } from "../src/final-answer";
 import { AnswerStatus, reviewAnswer } from "../src/review-answer";
 
-const invoke = vi.hoisted(() => vi.fn());
-vi.mock("../src/model", () => ({
-  modelThatChooses: () => ({ bindTools: () => ({ invoke }) }),
-}));
-vi.mock("@socrates/rag");
-
-/** A conversation in which each tool result had these sources. */
-function conversation(answer: string, ...sources: string[][]) {
-  const toolResults = sources.map(
-    (artifact) => new ToolMessage({ content: "", tool_call_id: "1", artifact }),
+/** Reviews a final answer given after reading these documents. */
+function review(found: boolean, claims: Claim[], read: string[]) {
+  const toolResults = read.map(
+    (id) => new ToolMessage({ content: "", tool_call_id: "1", artifact: [id] }),
   );
-  return [new HumanMessage("?"), ...toolResults, new AIMessage(answer)];
+  const reply = new AIMessage(JSON.stringify({ found, claims }));
+  return reviewAnswer([new HumanMessage("?"), ...toolResults, reply]);
 }
 
-function modelSays(finding: string): void {
-  invoke.mockResolvedValue(new AIMessage(finding));
-}
+const CLAIM_A = { text: "From a.", document: "a" };
+const CLAIM_B = { text: "From b.", document: "b" };
 
-beforeEach(() => {
-  invoke.mockReset();
-});
-
-test.each([
-  ["found", [["a"]], AnswerStatus.Answered, ["a"]],
-  ["not_found", [["a"]], AnswerStatus.NotInDocuments, ["a"]],
-  ["not_found", [[]], AnswerStatus.NotInCorpus, []],
-])("%s after reading %j is %s", async (finding, sources, status, documents) => {
-  modelSays(finding);
-
-  const review = await reviewAnswer(conversation("Text", ...sources));
-
-  expect(review).toEqual({ accepted: true, status, documents });
-});
-
-test("names each document once, in the order it was read", async () => {
-  modelSays("found");
-
-  const review = await reviewAnswer(
-    conversation("Text", ["b"], [], ["a"], ["b"]),
-  );
-
-  expect(review).toMatchObject({ documents: ["b", "a"] });
-});
-
-test("sends back an answer that is based on nothing read", async () => {
-  modelSays("found");
-
-  const review = await reviewAnswer(conversation("Text", []));
-
-  expect(review).toMatchObject({
-    accepted: false,
-    reason: expect.stringContaining("not read any document"),
+test("accepts claims from documents that were read", () => {
+  expect(review(true, [CLAIM_A], ["a", "c", "a"])).toEqual({
+    accepted: true,
+    answer: {
+      status: AnswerStatus.Answered,
+      claims: [CLAIM_A],
+      documents: ["a", "c"],
+    },
   });
 });
 
-test("sends back an empty answer without asking the model", async () => {
-  const review = await reviewAnswer(conversation(" ", ["a"]));
+test.each([
+  ["after reading", ["a"], AnswerStatus.NotInDocuments],
+  ["without reading", [], AnswerStatus.NotInCorpus],
+])("nothing found %s gives no claims", (_, read, status) => {
+  expect(review(false, [CLAIM_A], read)).toEqual({
+    accepted: true,
+    answer: { status, claims: [], documents: read },
+  });
+});
 
-  expect(review).toMatchObject({ accepted: false });
-  expect(invoke).not.toHaveBeenCalled();
+test("sends back a claim from a document that was not read", () => {
+  const result = review(true, [CLAIM_A, CLAIM_B], ["a"]);
+
+  expect(result).toEqual({
+    accepted: false,
+    reason: expect.stringContaining("You have not read b."),
+  });
+});
+
+test("sends back an answer without claims", () => {
+  expect(review(true, [], ["a"])).toMatchObject({ accepted: false });
 });

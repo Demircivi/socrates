@@ -12,25 +12,18 @@ import {
 } from "@langchain/langgraph";
 import { ToolNode } from "@langchain/langgraph/prebuilt";
 import { model } from "./model";
-import { type AnswerStatus, reviewAnswer } from "./review-answer";
+import { type Answer, reviewAnswer } from "./review-answer";
 import { tools } from "./tools";
 
 const INSTRUCTIONS = `You answer questions about Siemens security advisories.
 Find and read documents with the tools, and use only what you read.
 Before you read a document, call outlineDocument for it.
-When you have read enough, stop calling tools and write the answer: at most four
-sentences, only what was asked. An answer based on a document you have not read is
+When you have read enough, give the answer: at most four claims, only what was asked.
+Each claim names the document you read it in. A claim from a document you have not read is
 rejected: a passage from search or an outline does not count as reading.`;
 
 /** Steps before we give up; a turn of the model and its tools are two steps. */
 const MAX_STEPS = 24;
-
-export interface Answer {
-  readonly status: AnswerStatus;
-  readonly text: string;
-  /** The ids of every document that was read, or found by exact lookup. */
-  readonly documents: string[];
-}
 
 enum Step {
   AskModel = "askModel",
@@ -44,24 +37,23 @@ const State = Annotation.Root({
   answer: Annotation<Answer | undefined>,
 });
 
-const agentModel = model.bindTools(tools);
+// LangChain takes tools next to a JSON schema only when they are strict.
+const agentModel = model.bindTools(tools, { strict: true });
 
-/** The model either calls tools or writes its answer. */
+/** The model either calls tools or gives its final answer. */
 async function askModel({ messages }: typeof State.State) {
   const reply = await agentModel.invoke(messages);
   return { messages: [reply] };
 }
 
 /** Accepts the answer, or tells the model why it has to go on. */
-async function review({ messages }: typeof State.State) {
-  const result = await reviewAnswer(messages);
+function review({ messages }: typeof State.State): Partial<typeof State.State> {
+  const result = reviewAnswer(messages);
   if (!result.accepted) {
     const rejection = new HumanMessage(`Not accepted. ${result.reason}`);
     return { messages: [rejection] };
   }
-  const { status, documents } = result;
-  const text = messages.at(-1)?.text ?? "";
-  return { answer: { status, text, documents } };
+  return { answer: result.answer };
 }
 
 function afterAskingModel({ messages }: typeof State.State): Step {

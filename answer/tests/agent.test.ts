@@ -4,10 +4,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { AnswerStatus, ask } from "../src/index";
 
 const invoke = vi.hoisted(() => vi.fn());
-vi.mock("../src/model", () => {
-  const model = { bindTools: () => ({ invoke }) };
-  return { model, modelThatChooses: () => model };
-});
+vi.mock("../src/model", () => ({ model: { bindTools: () => ({ invoke }) } }));
 vi.mock("@socrates/rag");
 
 /** The model asks to read document "a". A new message each time, as from a model. */
@@ -16,11 +13,21 @@ function read(): AIMessage {
   return new AIMessage({ content: "", tool_calls: [call] });
 }
 
+const CLAIM = { text: "The answer.", document: "a" };
+
+/** A final answer with the claim above, which is from document "a". */
+function found(): AIMessage {
+  return new AIMessage(JSON.stringify({ found: true, claims: [CLAIM] }));
+}
+
+function notFound(): AIMessage {
+  return new AIMessage(JSON.stringify({ found: false, claims: [] }));
+}
+
 /** The model gives these replies, one after the other. */
-function modelReplies(...replies: (AIMessage | string)[]): void {
+function modelReplies(...replies: AIMessage[]): void {
   for (const reply of replies) {
-    const message = typeof reply === "string" ? new AIMessage(reply) : reply;
-    invoke.mockResolvedValueOnce(message);
+    invoke.mockResolvedValueOnce(reply);
   }
 }
 
@@ -29,18 +36,18 @@ beforeEach(() => {
   vi.mocked(readDocument).mockResolvedValue("Text of a");
 });
 
-test("reads, answers, and names what it read", async () => {
-  modelReplies(read(), "The answer", "found");
+test("reads, then answers with what it read", async () => {
+  modelReplies(read(), found());
 
   expect(await ask("?")).toEqual({
     status: AnswerStatus.Answered,
-    text: "The answer",
+    claims: [CLAIM],
     documents: ["a"],
   });
 });
 
 test("tells which tools the model uses", async () => {
-  modelReplies(read(), "The answer", "found");
+  modelReplies(read(), found());
   const onToolCall = vi.fn();
 
   await ask("?", onToolCall);
@@ -52,12 +59,12 @@ test("tells which tools the model uses", async () => {
 });
 
 test("sends an unread answer back, then takes the next one", async () => {
-  modelReplies("A guess", "found", read(), "The answer", "found");
+  modelReplies(found(), read(), found());
 
   const answer = await ask("?");
 
-  expect(answer).toMatchObject({ text: "The answer", documents: ["a"] });
-  const afterRejection: BaseMessage[] = invoke.mock.calls[2]?.[0];
+  expect(answer).toMatchObject({ claims: [CLAIM], documents: ["a"] });
+  const afterRejection: BaseMessage[] = invoke.mock.calls[1]?.[0];
   expect(afterRejection.at(-1)?.text).toContain("Not accepted.");
 });
 
@@ -68,14 +75,15 @@ test("gives up when the model never answers", async () => {
 });
 
 test("keeps two questions apart", async () => {
-  modelReplies(read(), "First", "found");
+  modelReplies(read(), found());
   await ask("1");
-  modelReplies("Second", "not_found");
+  modelReplies(notFound());
 
   const second = await ask("2");
 
-  expect(second).toMatchObject({
+  expect(second).toEqual({
     status: AnswerStatus.NotInCorpus,
+    claims: [],
     documents: [],
   });
 });

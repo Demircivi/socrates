@@ -1,3 +1,4 @@
 /** What other packages may use. */
-export { type Answer, ask, type ToolCall } from "./agent";
-export { AnswerStatus } from "./review-answer";
+export { ask, type ToolCall } from "./agent";
+export type { Claim } from "./final-answer";
+export { type Answer, AnswerStatus } from "./review-answer";
