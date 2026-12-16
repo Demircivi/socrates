@@ -5,6 +5,10 @@ retrieval; it only uses what that package exports.
 
 ## Layout
 
+- `src/index.ts`: what other packages may use: `ask(question)`, `Answer`, `AnswerStatus`.
+- `src/agent.ts`: the agent, a LangGraph graph: ask the model -> use tools -> ask again, until the
+  model writes text; then review, which ends the run or sends it back to the model. It
+  fails after 24 steps.
 - `src/env.ts`: the environment variables, read from the root `.env`.
 - `src/model.ts`: `model`, the language model in `ANSWER_LLM_*`.
 - `src/tools.ts`: the five functions of `@socrates/rag` as tools. Each result carries its

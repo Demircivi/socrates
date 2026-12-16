@@ -1,0 +1,102 @@
+import {
+  AIMessage,
+  HumanMessage,
+  SystemMessage,
+} from "@langchain/core/messages";
+import {
+  Annotation,
+  END,
+  MessagesAnnotation,
+  START,
+  StateGraph,
+} from "@langchain/langgraph";
+import { ToolNode } from "@langchain/langgraph/prebuilt";
+import { model } from "./model";
+import { type AnswerStatus, reviewAnswer } from "./review-answer";
+import { tools } from "./tools";
+
+const INSTRUCTIONS = `You answer questions about Siemens security advisories.
+Find and read documents with the tools, and use only what you read.
+Before you read a document, call outlineDocument for it.
+When you have read enough, stop calling tools and write the answer: at most four
+sentences, only what was asked. An answer based on a document you have not read is
+rejected: a passage from search or an outline does not count as reading.`;
+
+/** Steps before we give up; a turn of the model and its tools are two steps. */
+const MAX_STEPS = 24;
+
+export interface Answer {
+  readonly status: AnswerStatus;
+  readonly text: string;
+  /** The ids of every document that was read, or found by exact lookup. */
+  readonly documents: string[];
+}
+
+enum Step {
+  AskModel = "askModel",
+  UseTools = "useTools",
+  Review = "review",
+}
+
+const State = Annotation.Root({
+  ...MessagesAnnotation.spec,
+  /** Set once an answer was accepted. */
+  answer: Annotation<Answer | undefined>,
+});
+
+const agentModel = model.bindTools(tools);
+
+/** The model either calls tools or writes its answer. */
+async function askModel({ messages }: typeof State.State) {
+  const reply = await agentModel.invoke(messages);
+  return { messages: [reply] };
+}
+
+/** Accepts the answer, or tells the model why it has to go on. */
+async function review({ messages }: typeof State.State) {
+  const result = await reviewAnswer(messages);
+  if (!result.accepted) {
+    const rejection = new HumanMessage(`Not accepted. ${result.reason}`);
+    return { messages: [rejection] };
+  }
+  const { status, documents } = result;
+  const text = messages.at(-1)?.text ?? "";
+  return { answer: { status, text, documents } };
+}
+
+function afterAskingModel({ messages }: typeof State.State): Step {
+  const reply = messages.at(-1);
+  const callsTools =
+    AIMessage.isInstance(reply) && (reply.tool_calls?.length ?? 0) > 0;
+  return callsTools ? Step.UseTools : Step.Review;
+}
+
+function afterReview({ answer }: typeof State.State): Step | typeof END {
+  return answer ? END : Step.AskModel;
+}
+
+const agent = new StateGraph(State)
+  .addNode(Step.AskModel, askModel)
+  .addNode(Step.UseTools, new ToolNode(tools))
+  .addNode(Step.Review, review)
+  .addEdge(START, Step.AskModel)
+  .addConditionalEdges(Step.AskModel, afterAskingModel)
+  .addEdge(Step.UseTools, Step.AskModel)
+  .addConditionalEdges(Step.Review, afterReview)
+  .compile();
+
+/** Answers a question from the stored documents, or says that they do not. */
+export async function ask(question: string): Promise<Answer> {
+  const messages = [
+    new SystemMessage(INSTRUCTIONS),
+    new HumanMessage(question),
+  ];
+  const { answer } = await agent.invoke(
+    { messages },
+    { recursionLimit: MAX_STEPS },
+  );
+  if (!answer) {
+    throw new Error("The agent ended without an answer");
+  }
+  return answer;
+}

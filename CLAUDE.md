@@ -47,6 +47,7 @@ surfaces (API, UI, MCP), when their part starts.
   them all.
 - Embedding models, rerankers and LLMs are reached over an OpenAI-compatible HTTP
   API; endpoint, model and key come from env.
+- LangGraph runs the agent in `answer`. No LangChain in `rag`.
 - Token counts use the bge-m3 tokenizer via `@huggingface/tokenizers`.
 - Configuration comes from `.env` (gitignored); `.env.example` lists every variable.
   Both have the same sections in the same order, one per package, and change in the
