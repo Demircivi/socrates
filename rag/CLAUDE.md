@@ -17,6 +17,8 @@ document. Chunks only need to be good enough to find it.
 ## Layout
 
 - `src/models.ts`: `Document`, `Chunk` and `linkedId`. Imports nothing.
+- `src/env.ts`: the environment variables, read from the root `.env`; variables that
+  are already set win.
 - `src/sources/`: one folder per source, holding everything specific to it. Shared
   code never imports from it.
   - `siemens/fetch.ts`: `fetchAdvisories(known)` reads the feed, then yields the raw
@@ -35,13 +37,21 @@ document. Chunks only need to be good enough to find it.
     made readable: `vers:intdot/>=1.0|<2.0` is `>= 1.0 and < 2.0`.
 - `src/storage/`: Postgres through Drizzle, everything in the `rag` schema.
   - `schema.ts`: the tables.
+  - `db.ts`: `db`, the one database handle, imported where it is needed and never
+    passed around. It connects on the first query.
+  - `documents.ts`: `saveDocument` inserts or replaces one document; `updatedTimes`
+    gives the stored `updated` of every document of one source.
   - `migrations/`: generated from `schema.ts` with `pnpm db:generate --name <name>`,
     applied with `pnpm db:migrate`, recorded in `rag.migrations`. Never edited after
     they are applied.
 - `drizzle.config.ts`: drizzle-kit settings; reads `RAG_DATABASE_URL` from the root
   `.env` or the environment.
 - `tests/`: mirrors `src/`. Tests use small made-up documents, never real advisory
-  text.
+  text. Storage tests run on the database in `RAG_TEST_DATABASE_URL` and empty it;
+  without that variable they are skipped. `create-test-database.ts` runs once before
+  all tests: it creates the database if missing and applies the migrations.
+- `vitest.config.ts`: points `RAG_DATABASE_URL` at the test database, so tests never
+  see the real one.
 
 ## Model
 
