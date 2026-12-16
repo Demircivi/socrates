@@ -3,7 +3,7 @@ import { loadTokenCounter } from "../chunking/tokens";
 import { embed } from "../model-client";
 import { type Chunk, linkedId } from "../models";
 import { replaceChunks } from "../storage/chunks";
-import { idsWithoutChunks, loadDocument } from "../storage/documents";
+import { idsWithoutChunks, tryLoadDocument } from "../storage/documents";
 
 /**
  * Chunks, embeds and stores every document that has no chunks yet.
@@ -14,7 +14,10 @@ export async function buildIndex(): Promise<void> {
   const ids = await idsWithoutChunks();
   const countTokens = await loadTokenCounter();
   for (const [position, id] of ids.entries()) {
-    const document = await loadDocument(id);
+    const document = await tryLoadDocument(id);
+    if (!document) {
+      continue; // deleted since the ids were listed
+    }
     const texts = chunkDocument(document, countTokens);
     const vectors = await embed(texts);
     const chunks = combine(id, texts, vectors);

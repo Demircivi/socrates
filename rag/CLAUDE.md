@@ -102,7 +102,8 @@ document. Chunks only need to be good enough to find it.
   - `db.ts`: `db`, the one database handle, imported where it is needed and never
     passed around. It connects on the first query.
   - `documents.ts`: `saveDocument` inserts or replaces one document and deletes its old
-    chunks; `updatedTimes` gives the stored `updated` of every document of one source;
+    chunks; `tryLoadDocument` gives one document;
+    `updatedTimes` gives the stored `updated` of every document of one source;
     `idsWithoutChunks` lists what is left to index.
   - `chunks.ts`: `replaceChunks` stores a document's chunks in place of the ones
     it had, in one transaction. Deleting a document deletes its chunks.

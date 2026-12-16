@@ -17,14 +17,13 @@ export async function saveDocument(document: Document): Promise<void> {
   });
 }
 
-export async function loadDocument(id: string): Promise<Document> {
+export async function tryLoadDocument(
+  id: string,
+): Promise<Document | undefined> {
   const [document] = await db
     .select()
     .from(documents)
     .where(eq(documents.id, id));
-  if (!document) {
-    throw new Error(`No stored document has the id ${id}`);
-  }
   return document;
 }
 
