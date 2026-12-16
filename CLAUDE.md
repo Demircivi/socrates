@@ -53,7 +53,9 @@ answer (LLM, guards) and surfaces (API, UI, MCP), when their part starts.
 - Small commits, one concern each, on `main`.
 - Every function does one job, and its name says what that job is.
 - A function that may find nothing returns `undefined` and its name starts with
-  `try` (`tryParseHeading`).
+  `try` (`tryParseHeading`). Functions a model calls as tools are the exception:
+  they return `undefined` for an unknown id and keep a plain name, because the name is
+  what the model reads.
 - TypeScript `enum` wherever a value comes from a fixed set; no comparing against string
   literals.
 - No nested calls where the inner result has a meaning of its own, and no calls or
