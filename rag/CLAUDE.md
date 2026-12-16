@@ -65,6 +65,8 @@ document. Chunks only need to be good enough to find it.
     passed around. It connects on the first query.
   - `documents.ts`: `saveDocument` inserts or replaces one document; `updatedTimes`
     gives the stored `updated` of every document of one source.
+  - `chunks.ts`: `replaceChunks` stores a document's embedded chunks in place of the ones
+    it had, in one transaction. Deleting a document deletes its chunks.
   - `migrations/`: generated from `schema.ts` with `pnpm db:generate --name <name>`,
     applied with `pnpm db:migrate`, recorded in `rag.migrations`. Never edited after
     they are applied.
@@ -83,7 +85,8 @@ document. Chunks only need to be good enough to find it.
   `processedMarkdown` is derived from it: what a reader (person or model) reads, and
   what chunks are cut from.
 - `Document.updated` is always set; a source without dates passes the fetch time.
-- A `Chunk` records the heading path it sits under and its position.
+- A `Chunk` is the unit that is embedded and retrieved. Its `ordinal` is its position;
+  the heading path it sits under is part of its `text`.
 - Ids are built by `linkedId(parentId, child)` with `:` as the only separator:
   `siemens:SSA-100665` (document), `siemens:SSA-100665:12` (its 13th chunk).
 - Document ids are stable. Chunk ids are positions, so they change when rendering or

@@ -20,10 +20,16 @@ export interface Chunk {
   readonly documentId: string;
   /** Position within the document. */
   readonly ordinal: number;
-  /** Heading path it sits under, e.g. "CVE-2026-136161". */
-  readonly heading: string;
+  /** Starts with "<document title> | <heading path>", then the piece itself. */
   readonly text: string;
 }
+
+export interface EmbeddedChunk extends Chunk {
+  readonly embedding: number[];
+}
+
+/** Numbers in one embedding: what bge-m3 gives. */
+export const EMBEDDING_DIMENSIONS = 1024;
 
 /** Builds every id: linkedId("siemens", "SSA-1") is "siemens:SSA-1". */
 export function linkedId(parentId: string, child: string | number): string {

@@ -22,7 +22,7 @@ function texts(processedMarkdown: string, maxWords?: number): string[] {
   return chunk(processedMarkdown, maxWords).map(({ text }) => text);
 }
 
-test("numbers the chunks and records their heading", () => {
+test("numbers the chunks and starts each with its heading path", () => {
   expect(
     chunk("Before.\n\n## A\n\nFirst.\n\n### B\n\nSecond.\n\n## C\n\nThird."),
   ).toEqual([
@@ -30,28 +30,24 @@ test("numbers the chunks and records their heading", () => {
       id: "example:1:0",
       documentId: "example:1",
       ordinal: 0,
-      heading: "",
       text: "Title\nBefore.",
     },
     {
       id: "example:1:1",
       documentId: "example:1",
       ordinal: 1,
-      heading: "A",
       text: "Title | A\nFirst.",
     },
     {
       id: "example:1:2",
       documentId: "example:1",
       ordinal: 2,
-      heading: "A > B",
       text: "Title | A > B\nSecond.",
     },
     {
       id: "example:1:3",
       documentId: "example:1",
       ordinal: 3,
-      heading: "C",
       text: "Title | C\nThird.",
     },
   ]);

@@ -1,4 +1,13 @@
-import { customType, pgSchema, text, timestamp } from "drizzle-orm/pg-core";
+import {
+  customType,
+  integer,
+  pgSchema,
+  text,
+  timestamp,
+  unique,
+  vector,
+} from "drizzle-orm/pg-core";
+import { EMBEDDING_DIMENSIONS } from "../models";
 
 const bytea = customType<{ data: Uint8Array }>({
   dataType: () => "bytea",
@@ -16,3 +25,17 @@ export const documents = rag.table("documents", {
   raw: bytea().notNull(),
   processedMarkdown: text("processed_markdown").notNull(),
 });
+
+export const chunks = rag.table(
+  "chunks",
+  {
+    id: text().primaryKey(),
+    documentId: text("document_id")
+      .notNull()
+      .references(() => documents.id, { onDelete: "cascade" }),
+    ordinal: integer().notNull(),
+    text: text().notNull(),
+    embedding: vector({ dimensions: EMBEDDING_DIMENSIONS }).notNull(),
+  },
+  (table) => [unique().on(table.documentId, table.ordinal)],
+);

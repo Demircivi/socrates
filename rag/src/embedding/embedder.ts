@@ -1,9 +1,8 @@
 import { z } from "zod";
 import { embeddingApiKey, embeddingBaseUrl, embeddingModel } from "../env";
 import { ExpectedError } from "../errors";
+import { EMBEDDING_DIMENSIONS } from "../models";
 
-/** What bge-m3 gives; the database column has the same size. */
-export const EMBEDDING_DIMENSIONS = 1024;
 const BATCH_SIZE = 64;
 
 const embeddingResponse = z.object({

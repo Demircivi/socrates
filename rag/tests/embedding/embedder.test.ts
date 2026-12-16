@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { EMBEDDING_DIMENSIONS, embed } from "../../src/embedding/embedder";
+import { embed } from "../../src/embedding/embedder";
 import { ExpectedError } from "../../src/errors";
+import { EMBEDDING_DIMENSIONS } from "../../src/models";
 
 /** A vector that carries the number in its text: "7" gives [7, 7, ...]. */
 function vectorOf(text: string): number[] {

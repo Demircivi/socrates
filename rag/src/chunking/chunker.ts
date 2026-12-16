@@ -17,16 +17,16 @@ export function chunkDocument(
   maxTokens: number = MAX_TOKENS,
 ): Chunk[] {
   const sections = splitSections(document.processedMarkdown);
-  const contents = sections.flatMap(({ heading, text }) => {
+  const texts = sections.flatMap(({ heading, text }) => {
     const header = heading ? `${document.title} | ${heading}` : document.title;
     const budget = maxTokens - countTokens(header);
     const pieces = splitText(text, budget, countTokens);
-    return pieces.map((piece) => ({ heading, text: `${header}\n${piece}` }));
+    return pieces.map((piece) => `${header}\n${piece}`);
   });
-  return contents.map((content, ordinal) => ({
+  return texts.map((text, ordinal) => ({
     id: linkedId(document.id, ordinal),
     documentId: document.id,
     ordinal,
-    ...content,
+    text,
   }));
 }
