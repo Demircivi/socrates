@@ -31,7 +31,10 @@ export default function Layout({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main>{children}</main>
-        <footer>This site is not affiliated with Siemens.</footer>
+        <footer>
+          White cards come only from Siemens security advisories. This site is
+          not affiliated with Siemens.
+        </footer>
       </body>
     </html>
   );

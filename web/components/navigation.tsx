@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const SCREENS = [
+  { path: "/chat", name: "Chat" },
   { path: "/answer", name: "Answer" },
   { path: "/search", name: "Search" },
 ];

@@ -162,10 +162,6 @@ button:disabled {
   cursor: pointer;
 }
 
-.examples button:hover:enabled {
-  background: var(--plate);
-}
-
 /* ---- answer ---- */
 
 .plate,
@@ -248,12 +244,17 @@ button:disabled {
   text-decoration: underline;
 }
 
+.asked,
 .sources,
 details,
 .steps {
   padding: 12px 22px;
   font-size: 15px;
   color: var(--quiet);
+}
+
+.asked {
+  margin: 0;
 }
 
 .sources p {
@@ -364,7 +365,105 @@ meter::-moz-meter-bar {
   background: var(--ink);
 }
 
+/* ---- chat ---- */
+
+.empty {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  min-height: calc(100dvh - 300px);
+  text-align: center;
+}
+
+.empty h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.empty p {
+  margin: 0;
+  color: var(--quiet);
+}
+
+.empty .examples {
+  flex-direction: column;
+  width: min(480px, 100%);
+  margin: 6px 0 0;
+}
+
+.empty .examples button {
+  width: 100%;
+  padding: 11px 16px;
+  font-size: 16px;
+  text-align: center;
+}
+
+.examples button:hover:enabled {
+  background: var(--plate);
+}
+
+.conversation {
+  display: grid;
+  gap: 14px;
+  min-height: calc(100dvh - 300px);
+  align-content: start;
+}
+
+.you,
+.talk {
+  width: fit-content;
+  max-width: min(34em, 82%);
+  padding: 10px 16px;
+  border-radius: 5px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.you {
+  justify-self: end;
+  background: var(--ink);
+  color: #fff;
+}
+
+.talk {
+  background: #e1e5e2;
+}
+
+.conversation .plate {
+  width: 92%;
+}
+
+.dock {
+  position: sticky;
+  bottom: 0;
+  padding: 24px 0 12px;
+  background: linear-gradient(transparent, var(--cabinet) 24px);
+}
+
+.dock form {
+  margin: 0;
+}
+
+.restart {
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  color: var(--signal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
 @media (max-width: 600px) {
+  .conversation .plate {
+    width: 100%;
+  }
+
   .claims li,
   .hits li {
     grid-template-columns: 1fr;

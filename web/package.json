@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.105",
+    "@ai-sdk/react": "^4.0.201",
     "@socrates/answer": "workspace:*",
     "@socrates/rag": "workspace:*",
     "ai": "^7.1.5",

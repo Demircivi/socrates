@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Examples } from "./examples";
 
 interface Props {
   readonly action: string;
@@ -38,19 +39,7 @@ export function QuestionForm({ action, examples, busy, onSubmit }: Props) {
           {action}
         </button>
       </form>
-      <ul className="examples" aria-label="Example questions">
-        {examples.map((example) => (
-          <li key={example}>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => submitExample(example)}
-            >
-              {example}
-            </button>
-          </li>
-        ))}
-      </ul>
+      <Examples examples={examples} busy={busy} onPick={submitExample} />
     </>
   );
 }

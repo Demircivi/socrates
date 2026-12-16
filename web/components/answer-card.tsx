@@ -30,10 +30,11 @@ interface Props {
   readonly answer: Answer;
   readonly steps: ToolCall[];
   readonly seconds: number;
+  readonly question?: string;
 }
 
 /** An answer as it came from the documents: nothing in it is written by the screen. */
-export function AnswerCard({ answer, steps, seconds }: Props) {
+export function AnswerCard({ answer, steps, seconds, question }: Props) {
   const { status, claims, documents } = answer;
   const look = LOOKS[status];
   const urls = new Map(documents.map(({ id, url }) => [id, url]));
@@ -43,6 +44,7 @@ export function AnswerCard({ answer, steps, seconds }: Props) {
         <span className="lamp" />
         {look.title}
       </div>
+      {question && <p className="asked">Asked: {question}</p>}
       {claims.length > 0 && (
         <ol className="claims">
           {claims.map(({ text, document }) => (

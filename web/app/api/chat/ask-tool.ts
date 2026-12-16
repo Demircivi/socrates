@@ -1,15 +1,7 @@
-import type { Answer, ToolCall } from "@socrates/answer";
 import { tool } from "ai";
 import { z } from "zod";
-import { AskEventType } from "../ask/events";
+import { type AskProgress, addEvent, NO_PROGRESS } from "../ask/progress";
 import { streamAnswer } from "../ask/stream-answer";
-
-/** What the screen shows as a card; it grows while the answer is on its way. */
-export interface AskProgress {
-  readonly steps: ToolCall[];
-  readonly answer?: Answer;
-  readonly failed?: boolean;
-}
 
 /** Gives the question to `ask` and passes on every step. The last value is the result. */
 async function* execute({
@@ -17,19 +9,9 @@ async function* execute({
 }: {
   question: string;
 }): AsyncGenerator<AskProgress> {
-  let progress: AskProgress = { steps: [] };
+  let progress = NO_PROGRESS;
   for await (const event of streamAnswer(question)) {
-    switch (event.type) {
-      case AskEventType.Step:
-        progress = { ...progress, steps: [...progress.steps, event.step] };
-        break;
-      case AskEventType.Answer:
-        progress = { ...progress, answer: event.answer };
-        break;
-      case AskEventType.Error:
-        progress = { ...progress, failed: true };
-        break;
-    }
+    progress = addEvent(progress, event);
     yield progress;
   }
 }
