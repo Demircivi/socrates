@@ -29,6 +29,9 @@ document. Chunks only need to be good enough to find it.
     with its best chunk.
   - `evaluate.ts`: `pnpm rag eval` asks every search the answerable questions and prints
     the metrics per question kind, over the top 5 documents (top 20 for product coverage), then the questions whose right document was not found.
+- `eval-results.jsonl`: one line per search and `pnpm rag eval` run: date, commit
+  (`-dirty` when there were uncommitted changes) and metrics per question kind. Lines are
+  only added. Runs compare only when they have the same number of questions.
 - `src/errors.ts`: `ExpectedError`, a failure we anticipate, such as a rate limit.
 - `src/env.ts`: the environment variables, read from the root `.env`; variables that
   are already set win.

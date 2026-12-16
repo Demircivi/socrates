@@ -1,3 +1,7 @@
+import { execFile } from "node:child_process";
+import { appendFile } from "node:fs/promises";
+import { join } from "node:path";
+import { promisify } from "node:util";
 import { average, type Metrics, measure } from "../eval/metrics";
 import { type Question, QuestionKind, questions } from "../eval/questions";
 import { searchByKeywords } from "../retrieval/keyword-search";
@@ -16,18 +20,34 @@ const SEARCHES: Record<string, Search> = {
   reranked: search,
 };
 
+const RESULTS_FILE = join(import.meta.dirname, "../../eval-results.jsonl");
+const runFile = promisify(execFile);
+
+interface Row {
+  readonly questions: number;
+  readonly hit: number;
+  readonly recall: number;
+  readonly mrr: number;
+}
+
+type Table = Record<string, Row>;
+
 interface Result {
   readonly question: Question;
   readonly metrics: Metrics;
 }
 
-/** Measures every search on the answerable questions and prints the results. */
+/** Measures every search, prints the results and adds them to the results file. */
 export async function evaluate(): Promise<void> {
+  // Read before the results file changes, which would make the commit "-dirty".
+  const commit = await currentCommit();
   for (const [name, search] of Object.entries(SEARCHES)) {
     const results = await askAll(search);
+    const table = summarize(results);
     console.log(`\n${name}`);
-    printTable(results);
+    console.table(table);
     printMisses(results);
+    await saveRun(commit, name, table);
   }
 }
 
@@ -50,7 +70,8 @@ function limitOf(kind: QuestionKind): number {
   return kind === QuestionKind.ProductCoverage ? COVERAGE_LIMIT : LIMIT;
 }
 
-function printTable(results: Result[]): void {
+/** One row per question kind, e.g. "semantic @5", with the average metrics. */
+function summarize(results: Result[]): Table {
   const byKind = Map.groupBy(results, ({ question }) => question.kind);
   const rows = [...byKind].map(([kind, group]) =>
     tableRow(kind, limitOf(kind), group),
@@ -59,20 +80,40 @@ function printTable(results: Result[]): void {
     ({ question }) => limitOf(question.kind) === LIMIT,
   );
   rows.push(tableRow("all", LIMIT, withSameLimit));
-  console.table(Object.fromEntries(rows));
+  return Object.fromEntries(rows);
 }
 
-/** One row, e.g. "semantic @5", with the averages of its questions. */
 function tableRow(name: string, limit: number, results: Result[]) {
   const metrics = results.map((result) => result.metrics);
   const { hit, recall, reciprocalRank } = average(metrics);
-  const row = {
+  const row: Row = {
     questions: results.length,
-    hit: hit.toFixed(2),
-    recall: recall.toFixed(2),
-    mrr: reciprocalRank.toFixed(2),
+    hit: round(hit),
+    recall: round(recall),
+    mrr: round(reciprocalRank),
   };
   return [`${name} @${limit}`, row] as const;
+}
+
+function round(metric: number): number {
+  return Math.round(metric * 100) / 100;
+}
+
+/** E.g. "c798841", or "c798841-dirty" when there are uncommitted changes. */
+async function currentCommit(): Promise<string> {
+  const { stdout } = await runFile("git", ["describe", "--always", "--dirty"]);
+  return stdout.trim();
+}
+
+/** Adds one line to the results file: when, on which commit, what was measured. */
+async function saveRun(
+  commit: string,
+  search: string,
+  table: Table,
+): Promise<void> {
+  const date = new Date().toISOString();
+  const line = JSON.stringify({ date, commit, search, table });
+  await appendFile(RESULTS_FILE, `${line}\n`);
 }
 
 function printMisses(results: Result[]): void {
