@@ -1,6 +1,6 @@
 import { chunkDocument } from "../chunking/chunker";
 import { loadTokenCounter } from "../chunking/tokens";
-import { embed } from "../embedding/embedder";
+import { embed } from "../model-client";
 import { type Chunk, linkedId } from "../models";
 import { replaceChunks } from "../storage/chunks";
 import { idsWithoutChunks, loadDocument } from "../storage/documents";

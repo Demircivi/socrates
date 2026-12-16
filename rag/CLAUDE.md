@@ -61,19 +61,21 @@ document. Chunks only need to be good enough to find it.
     source's render escapes such lines in quoted text (`\# `).
   - `split.ts`: cuts a text at the best separator that fits (paragraph, line, sentence,
     word) and fills pieces greedily. No overlap.
-- `src/embedding/embedder.ts`: `embed(texts)` gives one vector of 1,024 numbers per
-  text, in the same order, from the OpenAI-compatible server in `RAG_EMBEDDING_*`.
-  Sends 64 texts per request; a vector of another size is an error.
-- `src/retrieval/`: a search takes a question and a limit, and gives document ids, best
-  first.
+- `src/model-client.ts`: the models, reached over HTTP. Every answer is validated and
+  comes back in the order of the texts; a missing one is an error.
+  - `embed(texts)`: one vector of 1,024 numbers per text, from the OpenAI-compatible
+    server in `RAG_EMBEDDING_*`, 64 texts per request.
+  - `scoreRelevance(question, texts)`: how well each text answers the question, from the
+    reranker in `RAG_RERANK_*` (bge-reranker-v2-m3). The caller sorts.
+- `src/retrieval/`
+  - `search.ts`: `search(question, limit)`, the one to use. Takes the top 20 documents of
+    each search below and lets the reranker order them.
+  - `match.ts`: `Match`, a found document with its best chunk, and the `Search` type.
   - `vector-search.ts`: `searchByVector` ranks each document by its closest chunk. It
     compares every chunk, without an index.
   - `keyword-search.ts`: `searchByKeywords` ranks each document by the BM25 score of its
     best chunk. Words are split by `unicode_words`, without stemming: it found every
     identifier, and keeping `CVE-2025-39844` whole was no better.
-  - `hybrid-search.ts`: `searchHybrid` merges the top 50 of both searches.
-  - `fusion.ts`: `fuseRankings`, reciprocal rank fusion: only positions count, because
-    the two scores are on different scales.
 - `src/eval/`
   - `questions.json`: the questions, each with the ids of every document that answers it.
     No advisory text.

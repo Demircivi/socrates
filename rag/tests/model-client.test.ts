@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { embed } from "../../src/embedding/embedder";
-import { ExpectedError } from "../../src/errors";
-import { EMBEDDING_DIMENSIONS } from "../../src/models";
+import { ExpectedError } from "../src/errors";
+import { embed, scoreRelevance } from "../src/model-client";
+import { EMBEDDING_DIMENSIONS } from "../src/models";
 
 /** A vector that carries the number in its text: "7" gives [7, 7, ...]. */
 function vectorOf(text: string): number[] {
@@ -43,7 +43,7 @@ test("rejects vectors of another size", async () => {
 test("rejects a missing vector", async () => {
   vi.stubGlobal("fetch", async () => Response.json({ data: [] }));
 
-  await expect(embed(["a"])).rejects.toThrow("Sent 1 texts, got 0 vectors");
+  await expect(embed(["a"])).rejects.toThrow("Sent 1 texts, got 0 answers");
 });
 
 test("says so when no server answers", async () => {
@@ -52,4 +52,23 @@ test("says so when no server answers", async () => {
   });
 
   await expect(embed(["a"])).rejects.toThrow(ExpectedError);
+});
+
+test("gives the scores in the order of the texts", async () => {
+  const results = [
+    { index: 1, relevance_score: 0.9 },
+    { index: 0, relevance_score: 0.1 },
+  ];
+  vi.stubGlobal("fetch", async () => Response.json({ results }));
+
+  expect(await scoreRelevance("?", ["a", "b"])).toEqual([0.1, 0.9]);
+});
+
+test("rejects a missing score", async () => {
+  const results = [{ index: 0, relevance_score: 0.9 }];
+  vi.stubGlobal("fetch", async () => Response.json({ results }));
+
+  await expect(scoreRelevance("?", ["a", "b"])).rejects.toThrow(
+    "Sent 2 texts, got 1 answers",
+  );
 });

@@ -26,6 +26,11 @@ async function store(documentId: string, texts: string[]): Promise<void> {
   await replaceChunks(documentId, chunks);
 }
 
+async function findDocuments(question: string, limit = 5): Promise<string[]> {
+  const matches = await searchByKeywords(question, limit);
+  return matches.map(({ documentId }) => documentId);
+}
+
 describe.skipIf(!testDatabaseUrl)("searchByKeywords", () => {
   beforeEach(async () => {
     await db.delete(documents);
@@ -35,19 +40,16 @@ describe.skipIf(!testDatabaseUrl)("searchByKeywords", () => {
   });
 
   test("ranks the document with the rare word first, each document once", async () => {
-    expect(await searchByKeywords("What is CVE-2025-0002?", 5)).toEqual([
-      "b",
-      "a",
-    ]);
+    expect(await findDocuments("What is CVE-2025-0002?")).toEqual(["b", "a"]);
   });
 
   test("takes punctuation in a question as text, not as query syntax", async () => {
     const question = `"switch" AND (text:* OR [/\\ -~^:`;
 
-    expect(await searchByKeywords(question, 5)).toEqual(["a", "b"]);
+    expect(await findDocuments(question)).toEqual(["a", "b"]);
   });
 
   test("returns at most the limit", async () => {
-    expect(await searchByKeywords("CVE", 1)).toHaveLength(1);
+    expect(await findDocuments("CVE", 1)).toHaveLength(1);
   });
 });

@@ -1,8 +1,8 @@
 import { average, type Metrics, measure } from "../eval/metrics";
 import { type Question, QuestionKind, questions } from "../eval/questions";
-import { searchHybrid } from "../retrieval/hybrid-search";
 import { searchByKeywords } from "../retrieval/keyword-search";
-import type { Search } from "../retrieval/search";
+import type { Search } from "../retrieval/match";
+import { search } from "../retrieval/search";
 import { searchByVector } from "../retrieval/vector-search";
 
 const LIMIT = 5;
@@ -10,7 +10,7 @@ const LIMIT = 5;
 const SEARCHES: Record<string, Search> = {
   vector: searchByVector,
   keywords: searchByKeywords,
-  hybrid: searchHybrid,
+  reranked: search,
 };
 
 interface Result {
@@ -34,7 +34,8 @@ async function askAll(search: Search): Promise<Result[]> {
   );
   const results: Result[] = [];
   for (const question of answerable) {
-    const found = await search(question.question, LIMIT);
+    const matches = await search(question.question, LIMIT);
+    const found = matches.map(({ documentId }) => documentId);
     const metrics = measure(found, question.documents);
     results.push({ question, metrics });
   }

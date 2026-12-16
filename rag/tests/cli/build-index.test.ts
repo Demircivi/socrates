@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { buildIndex } from "../../src/cli/build-index";
-import { embed } from "../../src/embedding/embedder";
 import { testDatabaseUrl } from "../../src/env";
+import { embed } from "../../src/model-client";
 import { type Document, EMBEDDING_DIMENSIONS } from "../../src/models";
 import { db } from "../../src/storage/db";
 import { idsWithoutChunks, saveDocument } from "../../src/storage/documents";
 import { chunks, documents } from "../../src/storage/schema";
 
 // No embedding server in tests: every text gets the same vector.
-vi.mock("../../src/embedding/embedder");
+vi.mock("../../src/model-client");
 
 function document(id: string): Document {
   return {

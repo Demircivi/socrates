@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { embed } from "../../src/embedding/embedder";
 import { testDatabaseUrl } from "../../src/env";
+import { embed } from "../../src/model-client";
 import { EMBEDDING_DIMENSIONS, linkedId } from "../../src/models";
 import { searchByVector } from "../../src/retrieval/vector-search";
 import { replaceChunks } from "../../src/storage/chunks";
@@ -8,7 +8,7 @@ import { db } from "../../src/storage/db";
 import { saveDocument } from "../../src/storage/documents";
 import { documents } from "../../src/storage/schema";
 
-vi.mock("../../src/embedding/embedder");
+vi.mock("../../src/model-client");
 
 /** A vector at this angle; the question is at 0 degrees. */
 function vectorAt(degrees: number): number[] {
@@ -49,6 +49,9 @@ describe.skipIf(!testDatabaseUrl)("searchByVector", () => {
     await store("close", [80, 10]);
     await store("middle", [30, 31]);
 
-    expect(await searchByVector("?", 2)).toEqual(["close", "middle"]);
+    const matches = await searchByVector("?", 2);
+
+    const chunkIds = matches.map(({ chunkId }) => chunkId);
+    expect(chunkIds).toEqual(["close:1", "middle:0"]);
   });
 });
