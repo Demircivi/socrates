@@ -28,7 +28,7 @@ document. Chunks only need to be good enough to find it.
   - `print-search.ts`: `pnpm rag search "question"` prints the top 5 documents, each
     with its best chunk.
   - `evaluate.ts`: `pnpm rag eval` asks every search the answerable questions and prints
-    the metrics per question kind, then the questions whose right document was not found.
+    the metrics per question kind, over the top 5 documents (top 20 for product coverage), then the questions whose right document was not found.
 - `src/errors.ts`: `ExpectedError`, a failure we anticipate, such as a rate limit.
 - `src/env.ts`: the environment variables, read from the root `.env`; variables that
   are already set win.
@@ -81,7 +81,9 @@ document. Chunks only need to be good enough to find it.
 - `src/eval/`
   - `questions.json`: the questions, each with the ids of every document that answers it.
     No advisory text.
-  - `questions.ts`: loads them; `QuestionKind`. Unanswerable questions are kept but not
+  - `questions.ts`: loads them; `QuestionKind`. Labels of product coverage questions come
+    from the raw CSAF (product name, version range, `known_affected`), never from a
+    search. Unanswerable questions are kept but not
     measured: a search always returns something.
   - `metrics.ts`: hit (at least one right document found), recall (share of the right
     documents found) and reciprocal rank (position of the first right one).

@@ -8,6 +8,8 @@ export enum QuestionKind {
   Identifier = "identifier",
   /** Asks what to do about a product. */
   ProductFix = "product_fix",
+  /** Needs every document that affects a product, not just one. */
+  ProductCoverage = "product_coverage",
   /** No document answers it. */
   Unanswerable = "unanswerable",
 }

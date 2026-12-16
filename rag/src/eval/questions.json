@@ -141,6 +141,40 @@
     ]
   },
   {
+    "kind": "product_coverage",
+    "question": "We still use WinCC 7.4, are we safe?",
+    "documents": [
+      "siemens:SSA-242944",
+      "siemens:SSA-270778",
+      "siemens:SSA-312271",
+      "siemens:SSA-321292",
+      "siemens:SSA-348629",
+      "siemens:SSA-363107",
+      "siemens:SSA-508677",
+      "siemens:SSA-629254",
+      "siemens:SSA-691715",
+      "siemens:SSA-711309",
+      "siemens:SSA-712929",
+      "siemens:SSA-753746",
+      "siemens:SSA-773256",
+      "siemens:SSA-840188",
+      "siemens:SSA-883918",
+      "siemens:SSA-914026",
+      "siemens:SSA-914168",
+      "siemens:SSA-962515"
+    ]
+  },
+  {
+    "kind": "product_coverage",
+    "question": "Is there remote control hacks for Industrial Edge Device Kit?",
+    "documents": [
+      "siemens:SSA-014678",
+      "siemens:SSA-377139",
+      "siemens:SSA-819629",
+      "siemens:SSA-935812"
+    ]
+  },
+  {
     "kind": "unanswerable",
     "question": "Which Siemens products are affected by Heartbleed?",
     "documents": []
