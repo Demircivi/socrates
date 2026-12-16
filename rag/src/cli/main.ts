@@ -4,12 +4,16 @@ import { ExpectedError } from "../errors";
 import { siemens } from "../sources/siemens";
 import type { Source } from "../sources/source";
 import { db } from "../storage/db";
+import { buildIndex } from "./build-index";
 import { ingest } from "./ingest";
 
-const USAGE = "Usage: pnpm rag ingest siemens";
+const USAGE = `Usage:
+  pnpm rag ingest siemens   store new and changed documents
+  pnpm rag index            chunk and embed documents that have no chunks yet`;
 
 enum Command {
   Ingest = "ingest",
+  Index = "index",
 }
 
 enum SourceName {
@@ -20,7 +24,10 @@ const SOURCES: Record<SourceName, Source> = {
   [SourceName.Siemens]: siemens,
 };
 
-const commandLine = z.tuple([z.enum(Command), z.enum(SourceName)]);
+const commandLine = z.union([
+  z.tuple([z.literal(Command.Ingest), z.enum(SourceName)]),
+  z.tuple([z.literal(Command.Index)]),
+]);
 
 async function run(): Promise<void> {
   const { positionals } = parseArgs({ allowPositionals: true });
@@ -32,6 +39,8 @@ async function run(): Promise<void> {
   switch (command) {
     case Command.Ingest:
       return ingest(SOURCES[sourceName]);
+    case Command.Index:
+      return buildIndex();
   }
 }
 

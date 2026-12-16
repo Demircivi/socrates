@@ -23,4 +23,7 @@ export async function ingest(source: Source): Promise<void> {
     }
   }
   console.log(`${added} added, ${updated} updated`);
+  if (added + updated > 0) {
+    console.log("Next: pnpm rag index, to make them searchable");
+  }
 }

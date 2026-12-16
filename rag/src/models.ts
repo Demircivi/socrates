@@ -22,9 +22,7 @@ export interface Chunk {
   readonly ordinal: number;
   /** Starts with "<document title> | <heading path>", then the piece itself. */
   readonly text: string;
-}
-
-export interface EmbeddedChunk extends Chunk {
+  /** The vector of `text`. */
   readonly embedding: number[];
 }
 

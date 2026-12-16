@@ -1,4 +1,4 @@
-import { type Chunk, type Document, linkedId } from "../models";
+import type { Document } from "../models";
 import { splitSections } from "./sections";
 import { splitText } from "./split";
 import type { TokenCounter } from "./tokens";
@@ -6,7 +6,7 @@ import type { TokenCounter } from "./tokens";
 const MAX_TOKENS = 512;
 
 /**
- * Cuts a document into chunks, first by heading, then by size.
+ * Cuts a document into the texts of its chunks, by heading, then by size.
  *
  * Every chunk starts with "<title> | <heading>", so it makes sense on its own;
  * that header counts toward `maxTokens`.
@@ -15,18 +15,12 @@ export function chunkDocument(
   document: Document,
   countTokens: TokenCounter,
   maxTokens: number = MAX_TOKENS,
-): Chunk[] {
+): string[] {
   const sections = splitSections(document.processedMarkdown);
-  const texts = sections.flatMap(({ heading, text }) => {
+  return sections.flatMap(({ heading, text }) => {
     const header = heading ? `${document.title} | ${heading}` : document.title;
     const budget = maxTokens - countTokens(header);
     const pieces = splitText(text, budget, countTokens);
     return pieces.map((piece) => `${header}\n${piece}`);
   });
-  return texts.map((text, ordinal) => ({
-    id: linkedId(document.id, ordinal),
-    documentId: document.id,
-    ordinal,
-    text,
-  }));
 }

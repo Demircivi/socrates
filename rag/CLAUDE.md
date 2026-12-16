@@ -22,6 +22,9 @@ document. Chunks only need to be good enough to find it.
     as its message only, any other error in full.
   - `ingest.ts`: `pnpm rag ingest siemens` stores every new or changed document of a
     source, each as soon as it arrives, so the next run continues an interrupted one.
+  - `build-index.ts`: `pnpm rag index` chunks, embeds and stores every document that has
+    no chunks, one document at a time, so the next run continues an interrupted one.
+    To index everything again, empty `rag.chunks` first.
 - `src/errors.ts`: `ExpectedError`, a failure we anticipate, such as a rate limit.
 - `src/env.ts`: the environment variables, read from the root `.env`; variables that
   are already set win.
@@ -48,7 +51,7 @@ document. Chunks only need to be good enough to find it.
     tokenizer (16 MB) is downloaded once into `.cache/`. The library crashes on very
     long texts (about 125,000 tokens), so never count a whole document.
   - `chunker.ts`: `chunkDocument(document, countTokens, maxTokens = 512)` cuts
-    `processedMarkdown` by heading, then by size. Every chunk starts with
+    `processedMarkdown` into texts, by heading, then by size. Every chunk starts with
     `<title> | <heading path>` (only the title before the first heading), which counts
     toward `maxTokens`.
   - `sections.ts`: the text under each heading; nested headings become a path,
@@ -63,9 +66,10 @@ document. Chunks only need to be good enough to find it.
   - `schema.ts`: the tables.
   - `db.ts`: `db`, the one database handle, imported where it is needed and never
     passed around. It connects on the first query.
-  - `documents.ts`: `saveDocument` inserts or replaces one document; `updatedTimes`
-    gives the stored `updated` of every document of one source.
-  - `chunks.ts`: `replaceChunks` stores a document's embedded chunks in place of the ones
+  - `documents.ts`: `saveDocument` inserts or replaces one document and deletes its old
+    chunks; `updatedTimes` gives the stored `updated` of every document of one source;
+    `idsWithoutChunks` lists what is left to index.
+  - `chunks.ts`: `replaceChunks` stores a document's chunks in place of the ones
     it had, in one transaction. Deleting a document deletes its chunks.
   - `migrations/`: generated from `schema.ts` with `pnpm db:generate --name <name>`,
     applied with `pnpm db:migrate`, recorded in `rag.migrations`. Never edited after

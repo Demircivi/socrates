@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import { testDatabaseUrl } from "../../src/env";
 import {
+  type Chunk,
   type Document,
   EMBEDDING_DIMENSIONS,
-  type EmbeddedChunk,
   linkedId,
 } from "../../src/models";
 import { replaceChunks } from "../../src/storage/chunks";
@@ -22,7 +22,7 @@ function document(id: string): Document {
   };
 }
 
-function chunk(documentId: string, ordinal: number): EmbeddedChunk {
+function chunk(documentId: string, ordinal: number): Chunk {
   return {
     id: linkedId(documentId, ordinal),
     documentId,

@@ -55,7 +55,7 @@ describe.skipIf(!testDatabaseUrl)("ingest", () => {
     );
 
     await ingest(working);
-    expect(console.log).toHaveBeenLastCalledWith("1 added, 0 updated");
+    expect(console.log).toHaveBeenCalledWith("1 added, 0 updated");
     const stored = await updatedTimes("example");
     expect([...stored.keys()].sort()).toEqual(["example:1", "example:2"]);
   });
