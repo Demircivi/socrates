@@ -26,7 +26,8 @@ document. Chunks only need to be good enough to find it.
     source, each as soon as it arrives, so the next run continues an interrupted one.
   - `build-index.ts`: `pnpm rag index` chunks, embeds and stores every document that has
     no chunks, one document at a time, so the next run continues an interrupted one.
-    To index everything again, empty `rag.chunks` first.
+    `--force` does every document again, starting from `raw`: for when rendering or
+    chunking has changed. The search keeps working meanwhile.
   - `print-search.ts`: `pnpm rag search "question"` prints the top 5 documents, each
     with its best chunk.
   - `evaluate.ts`: `pnpm rag eval` asks every search the answerable questions and prints

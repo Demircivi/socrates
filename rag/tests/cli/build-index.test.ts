@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { buildIndex } from "../../src/cli/build-index";
+import { buildIndex, rebuildIndex } from "../../src/cli/build-index";
 import { testDatabaseUrl } from "../../src/env";
 import { embed } from "../../src/model-client";
 import { type Document, EMBEDDING_DIMENSIONS } from "../../src/models";
+import type { Source } from "../../src/sources/source";
 import { db } from "../../src/storage/db";
 import { idsWithoutChunks, saveDocument } from "../../src/storage/documents";
 import { chunks, documents } from "../../src/storage/schema";
@@ -69,5 +70,24 @@ describe.skipIf(!testDatabaseUrl)("buildIndex", () => {
     await saveDocument(document("example:1"));
 
     expect(await idsWithoutChunks()).toEqual(["example:1"]);
+  });
+
+  test("renders stored documents again when it rebuilds", async () => {
+    await saveDocument(document("example:1"));
+    await buildIndex();
+    const source: Source = {
+      idPrefix: "example",
+      async *fetch() {},
+      render: (raw) => ({
+        ...document("example:1"),
+        raw,
+        processedMarkdown: "## A\n\nChanged.\n",
+      }),
+    };
+
+    await rebuildIndex(source);
+
+    const rows = await db.select({ text: chunks.text }).from(chunks);
+    expect(rows).toEqual([{ text: "Title | A\nChanged." }]);
   });
 });
